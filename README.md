@@ -1,4 +1,4 @@
-# Calcula-justo
+# Justio
 
 Portal brasileiro de calculadoras trabalhistas e tributárias rápidas, gratuitas, sem cadastro e com **memória de cálculo aberta passo a passo** — 100% estático e determinístico (sem IA rodando em produção, custo de servidor igual a R\$ 0).
 
