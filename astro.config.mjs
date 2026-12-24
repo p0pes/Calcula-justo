@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://calculajusto.com.br',
+  site: 'https://calcula-justo.peullopes1.workers.dev',
   output: 'static',
   integrations: [
     react(),

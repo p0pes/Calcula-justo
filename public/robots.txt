@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /embed/
 
-Sitemap: https://calculajusto.com.br/sitemap-index.xml
+Sitemap: https://calcula-justo.peullopes1.workers.dev/sitemap-index.xml

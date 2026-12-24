@@ -140,7 +140,7 @@ export function CltVsPjCalculator({ isEmbed = false }: CltVsPjCalculatorProps) {
     const origin =
       typeof window !== 'undefined'
         ? window.location.origin
-        : 'https://calculajusto.com.br';
+        : 'https://calcula-justo.peullopes1.workers.dev';
     const pathname =
       pathOverride ??
       (typeof window !== 'undefined' ? window.location.pathname : '/clt-vs-pj');
