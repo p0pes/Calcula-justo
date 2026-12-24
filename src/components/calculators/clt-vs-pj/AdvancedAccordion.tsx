@@ -113,20 +113,20 @@ export function AdvancedAccordion({
               />
 
               {/* Dependentes IRRF */}
-              <div className="flex items-center justify-between gap-4 rounded-md border border-divider bg-paper px-4 py-3.5">
-                <div>
+              <div className="flex items-center justify-between gap-3 rounded-md border border-divider bg-paper px-4 py-3.5">
+                <div className="min-w-0">
                   <span className="block text-sm font-semibold text-ink">
-                    Dependentes (IRRF)
+                    Dependentes
                   </span>
-                  <span className="font-mono text-[11px] text-ink-subtle">
-                    R${' '}
+                  <span className="mt-0.5 block font-mono text-[11px] text-ink-subtle">
+                    Dedução de R${' '}
                     {IRRF_MONTHLY_PARAMS_2026.dependentDeduction.toLocaleString(
                       'pt-BR',
                     )}
-                    /mês cada
+                    /mês
                   </span>
                 </div>
-                <div className="inline-flex items-center rounded border border-divider bg-surface">
+                <div className="inline-flex shrink-0 items-center rounded border border-divider bg-surface">
                   <button
                     type="button"
                     aria-label="Diminuir dependentes"
@@ -223,7 +223,7 @@ export function AdvancedAccordion({
                   ano. Se tiver descanso remunerado, use 0 dias.
                 </p>
 
-                <div className="mt-4 flex flex-wrap items-center gap-2">
+                <div className="mt-4 grid grid-cols-4 gap-2">
                   {REST_DAYS_PRESETS.map((days) => {
                     const isSelected = inputs.pj.unpaidRestDaysPerYear === days;
                     return (
@@ -233,7 +233,7 @@ export function AdvancedAccordion({
                         onClick={() =>
                           onUpdatePj({ unpaidRestDaysPerYear: days })
                         }
-                        className={`cursor-pointer rounded border px-3 py-1.5 font-mono text-xs tabular-nums transition-colors ${
+                        className={`cursor-pointer rounded border py-2 text-center font-mono text-xs font-medium tabular-nums transition-colors ${
                           isSelected
                             ? 'border-moss bg-moss text-paper'
                             : 'border-divider bg-surface text-ink-muted hover:text-ink'
@@ -243,23 +243,60 @@ export function AdvancedAccordion({
                       </button>
                     );
                   })}
-                  <input
-                    id="adv-pj-rest-days"
-                    type="number"
-                    min={0}
-                    max={120}
-                    value={inputs.pj.unpaidRestDaysPerYear}
-                    onChange={(e) => {
-                      const val = Number.parseInt(e.target.value, 10);
-                      onUpdatePj({
-                        unpaidRestDaysPerYear: Number.isFinite(val)
-                          ? Math.min(Math.max(val, 0), 120)
-                          : 0,
-                      });
-                    }}
-                    aria-label="Quantidade personalizada de dias de descanso no ano"
-                    className="ml-auto w-20 rounded border border-divider bg-surface px-2.5 py-1.5 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-moss focus:outline-none"
-                  />
+                </div>
+
+                <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-divider/70 pt-3.5">
+                  <span className="text-xs font-medium text-ink-muted">
+                    Ajuste manual (dias)
+                  </span>
+                  <div className="inline-flex shrink-0 items-center rounded border border-divider bg-surface focus-within:border-moss focus-within:ring-1 focus-within:ring-moss">
+                    <button
+                      type="button"
+                      aria-label="Diminuir dias de descanso"
+                      onClick={() =>
+                        onUpdatePj({
+                          unpaidRestDaysPerYear: Math.max(
+                            0,
+                            inputs.pj.unpaidRestDaysPerYear - 1,
+                          ),
+                        })
+                      }
+                      className="cursor-pointer px-3 py-1.5 font-mono text-sm font-bold text-ink-muted hover:bg-paper-muted hover:text-ink"
+                    >
+                      −
+                    </button>
+                    <input
+                      id="adv-pj-rest-days"
+                      type="text"
+                      inputMode="numeric"
+                      value={inputs.pj.unpaidRestDaysPerYear}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/\D/g, '');
+                        const val =
+                          digits === '' ? 0 : Number.parseInt(digits, 10);
+                        onUpdatePj({
+                          unpaidRestDaysPerYear: Math.min(Math.max(val, 0), 120),
+                        });
+                      }}
+                      aria-label="Quantidade personalizada de dias de descanso no ano"
+                      className="w-12 bg-transparent py-1.5 text-center font-mono text-sm font-semibold tabular-nums text-ink focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      aria-label="Aumentar dias de descanso"
+                      onClick={() =>
+                        onUpdatePj({
+                          unpaidRestDaysPerYear: Math.min(
+                            120,
+                            inputs.pj.unpaidRestDaysPerYear + 1,
+                          ),
+                        })
+                      }
+                      className="cursor-pointer px-3 py-1.5 font-mono text-sm font-bold text-ink-muted hover:bg-paper-muted hover:text-ink"
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

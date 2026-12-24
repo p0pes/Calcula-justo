@@ -20,11 +20,7 @@ import { EssentialInputs } from './EssentialInputs';
 import { LedgerReceipt } from './LedgerReceipt';
 import { formatBRL } from './formatters';
 
-interface CltVsPjCalculatorProps {
-  isEmbed?: boolean;
-}
-
-export function CltVsPjCalculator({ isEmbed = false }: CltVsPjCalculatorProps) {
+export function CltVsPjCalculator() {
   const [inputs, setInputs] = useState<ComparisonInputs>(
     DEFAULT_COMPARISON_INPUTS,
   );
@@ -136,28 +132,6 @@ export function CltVsPjCalculator({ isEmbed = false }: CltVsPjCalculatorProps) {
     }));
   };
 
-  const buildShareUrl = (pathOverride?: string): string => {
-    const origin =
-      typeof window !== 'undefined'
-        ? window.location.origin
-        : 'https://calcula-justo.peullopes1.workers.dev';
-    const pathname =
-      pathOverride ??
-      (typeof window !== 'undefined' ? window.location.pathname : '/clt-vs-pj');
-    const query = serializeInputsToSearchParams(inputs).toString();
-    return `${origin}${pathname}${query ? `?${query}` : ''}`;
-  };
-
-  const handleCopyShareLink = async (): Promise<string> => {
-    const shareUrl = buildShareUrl();
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      await navigator.clipboard.writeText(shareUrl);
-    }
-    return shareUrl;
-  };
-
-  const getEmbedUrl = (): string => buildShareUrl('/embed/clt-vs-pj');
-
   const scrollToReceipt = () => {
     setIsOpenBreakdown(true);
     const el = document.getElementById('recibo-resultado');
@@ -169,7 +143,7 @@ export function CltVsPjCalculator({ isEmbed = false }: CltVsPjCalculatorProps) {
   const absMonthlyDiff = Math.abs(result.monthlyDifferencePjMinusClt);
 
   return (
-    <div className={isEmbed ? '' : 'pb-20 lg:pb-0'}>
+    <div className="pb-20 lg:pb-0">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
         {/* Coluna Esquerda: Entradas Essenciais + Acordeão Avançado */}
         <div className="lg:col-span-7">
@@ -202,16 +176,12 @@ export function CltVsPjCalculator({ isEmbed = false }: CltVsPjCalculatorProps) {
             result={result}
             isOpenBreakdown={isOpenBreakdown}
             onToggleBreakdown={() => setIsOpenBreakdown((prev) => !prev)}
-            onCopyShareLink={handleCopyShareLink}
-            getEmbedUrl={getEmbedUrl}
-            isEmbed={isEmbed}
           />
         </div>
       </div>
 
       {/* Barra Compacta Fixa no Mobile (< 1024px) */}
-      {!isEmbed && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-divider bg-surface/95 px-4 py-2.5 shadow-lg backdrop-blur-xs lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-divider bg-surface/95 px-4 py-2.5 shadow-lg backdrop-blur-xs lg:hidden">
           <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
             <div className="min-w-0">
               {result.mode === 'compare' ? (
@@ -273,7 +243,6 @@ export function CltVsPjCalculator({ isEmbed = false }: CltVsPjCalculatorProps) {
             </button>
           </div>
         </div>
-      )}
     </div>
   );
 }

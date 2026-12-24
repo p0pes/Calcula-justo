@@ -6,8 +6,7 @@ Portal brasileiro de calculadoras trabalhistas e tributárias rápidas, gratuita
 
 * **Comparador CLT vs. PJ / MEI (Tabelas 2026):**
   * Comparação lado a lado e **Modo Reverso bidirecional** (CLT → Meta PJ e PJ → CLT equivalente);
-  * Tabelas oficiais de **2026**: INSS progressivo (teto R\$ 8.475,55), IRRF com desconto simplificado vs. deduções legais + **Redutor da Lei nº 15.270/2025** (isenção até R\$ 5.000 e transição até R\$ 7.350), PLR exclusiva, MEI e Simples Nacional (Anexos III e V com Fator R de 28%);
-  * Compartilhamento de simulação via URL (`query string`) e widget incorporável em `/embed/clt-vs-pj`.
+  * Tabelas oficiais de **2026**: INSS progressivo (teto R\$ 8.475,55), IRRF com desconto simplificado vs. deduções legais + **Redutor da Lei nº 15.270/2025** (isenção até R\$ 5.000 e transição até R\$ 7.350), PLR exclusiva, MEI e Simples Nacional (Anexos III e V com Fator R de 28%).
 
 ## Stack & Arquitetura
 

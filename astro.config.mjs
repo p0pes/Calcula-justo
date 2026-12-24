@@ -6,12 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://calcula-justo.peullopes1.workers.dev',
   output: 'static',
-  integrations: [
-    react(),
-    sitemap({
-      filter: (page) => !page.includes('/embed/'),
-    }),
-  ],
+  integrations: [react(), sitemap()],
   vite: {
     plugins: [tailwindcss()],
   },

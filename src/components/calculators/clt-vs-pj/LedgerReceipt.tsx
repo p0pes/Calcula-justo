@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { ComparisonResult } from '@/lib/calculators/clt-vs-pj/types';
 import { ContextualSlot } from '@/components/monetization/ContextualSlot';
 import { formatBRL, formatPercent } from './formatters';
@@ -7,23 +6,13 @@ interface LedgerReceiptProps {
   result: ComparisonResult;
   isOpenBreakdown: boolean;
   onToggleBreakdown: () => void;
-  onCopyShareLink: () => Promise<string>;
-  getEmbedUrl: () => string;
-  isEmbed?: boolean;
 }
 
 export function LedgerReceipt({
   result,
   isOpenBreakdown,
   onToggleBreakdown,
-  onCopyShareLink,
-  getEmbedUrl,
-  isEmbed = false,
 }: LedgerReceiptProps) {
-  const [copiedLink, setCopiedLink] = useState(false);
-  const [showEmbedBox, setShowEmbedBox] = useState(false);
-  const [copiedEmbed, setCopiedEmbed] = useState(false);
-
   const { clt, pj, winner, mode } = result;
   const absMonthlyDiff = Math.abs(result.monthlyDifferencePjMinusClt);
   const absAnnualDiff = Math.abs(result.annualDifferencePjMinusClt);
@@ -46,22 +35,6 @@ export function LedgerReceipt({
         : winner === 'clt'
           ? 'border-t-4 border-t-navy'
           : 'border-t-4 border-t-divider-strong';
-
-  const handleCopyLink = async () => {
-    await onCopyShareLink();
-    setCopiedLink(true);
-    window.setTimeout(() => setCopiedLink(false), 2400);
-  };
-
-  const embedIframeSnippet = `<iframe src="${getEmbedUrl()}" width="100%" height="740" style="border:1px solid #D6D3CD;border-radius:8px;" loading="lazy" title="Comparador CLT vs. PJ — Calcula-justo"></iframe>`;
-
-  const handleCopyEmbed = async () => {
-    if (navigator.clipboard) {
-      await navigator.clipboard.writeText(embedIframeSnippet);
-      setCopiedEmbed(true);
-      window.setTimeout(() => setCopiedEmbed(false), 2400);
-    }
-  };
 
   const regimeLabelMap = {
     simples_fator_r: 'Simples Nacional • Anexo III (Fator R)',
@@ -470,63 +443,9 @@ export function LedgerReceipt({
             </div>
           )}
         </div>
-
-        {/* 5. Ações Utilitárias */}
-        {!isEmbed ? (
-          <div className="mt-6 border-t border-divider pt-5">
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={handleCopyLink}
-                className="cursor-pointer rounded-md border border-divider bg-paper px-3 py-2.5 font-mono text-xs font-medium text-ink transition-colors hover:border-navy hover:bg-navy-soft/45"
-              >
-                {copiedLink ? '✓ Link copiado' : 'Copiar link'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowEmbedBox((prev) => !prev)}
-                className="cursor-pointer rounded-md border border-divider bg-paper px-3 py-2.5 font-mono text-xs font-medium text-ink-muted transition-colors hover:border-divider-strong hover:text-ink"
-              >
-                {showEmbedBox ? 'Fechar código' : 'Incorporar'}
-              </button>
-            </div>
-
-            {showEmbedBox && (
-              <div className="mt-4 rounded-md border border-divider bg-paper-muted p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-semibold text-ink">
-                    Código HTML (&lt;iframe&gt;)
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleCopyEmbed}
-                    className="cursor-pointer rounded bg-navy px-2.5 py-1 font-mono text-[11px] font-medium text-paper hover:opacity-90"
-                  >
-                    {copiedEmbed ? 'Copiado!' : 'Copiar'}
-                  </button>
-                </div>
-                <pre className="mt-2.5 overflow-x-auto rounded border border-divider bg-surface p-2.5 font-mono text-[10px] text-ink-muted">
-                  <code>{embedIframeSnippet}</code>
-                </pre>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="mt-6 flex items-center justify-between border-t border-divider pt-4 text-xs text-ink-muted">
-            <span className="font-mono text-[11px]">Tabelas 2026</span>
-            <a
-              href="/clt-vs-pj"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-navy hover:underline"
-            >
-              Calcula-justo ↗
-            </a>
-          </div>
-        )}
       </div>
 
-      {!isEmbed && <ContextualSlot winner={winner} regime={pj.regime} />}
+      <ContextualSlot winner={winner} regime={pj.regime} />
     </div>
   );
 }
