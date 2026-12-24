@@ -1,0 +1,111 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import {
+  COMMERCIAL_YEAR_DAYS,
+  IRRF_MONTHLY_PARAMS_2026,
+  MEI_PARAMS_2026,
+  SALARIO_MINIMO_2026,
+  TAX_YEAR,
+  TETO_INSS_2026,
+} from '@/config/tax-tables';
+import { formatBRL } from '@/components/calculators/clt-vs-pj/formatters';
+---
+
+<BaseLayout
+  title="Metodologia, Fontes Oficiais e Transparência — Calcula-justo"
+  description="Conheça a metodologia matemática, as leis e portarias oficiais utilizadas nas calculadoras do Calcula-justo."
+  canonicalPath="/sobre"
+>
+  <article class="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
+    <header class="border-b border-divider pb-6">
+      <span class="font-mono text-xs font-semibold uppercase tracking-wider text-moss">
+        Transparência Institucional
+      </span>
+      <h1 class="mt-2 font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        Metodologia e Fontes Oficiais
+      </h1>
+      <p class="mt-2 text-sm leading-relaxed text-ink-muted sm:text-base">
+        O <strong>Calcula-justo</strong> nasceu com uma premissa simples: ferramentas financeiras
+        e trabalhistas não devem ser caixas-pretas nem esconder premissas atrás de cadastros ou
+        pop-ups invasivos.
+      </p>
+    </header>
+
+    <div class="mt-8 space-y-8 text-sm leading-relaxed text-ink-muted sm:text-base">
+      <section>
+        <h2 class="font-serif text-xl font-bold text-ink">
+          1. Processamento 100% determinístico e no seu navegador
+        </h2>
+        <p class="mt-2">
+          Nenhuma calculadora deste portal usa modelos generativos ou estimativas aproximadas para
+          fazer contas. Todas as simulações rodam por meio de funções matemáticas determinísticas
+          testadas automatizadamente e executadas diretamente no seu dispositivo — nenhum salário
+          ou faturamento digitado é enviado a servidores externos.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-serif text-xl font-bold text-ink">
+          2. Bases legais vigentes ({TAX_YEAR})
+        </h2>
+        <p class="mt-2">
+          Os parâmetros tributários e previdenciários ativos no portal seguem estritamente a
+          legislação federal brasileira em vigor no ano-calendário de <strong>{TAX_YEAR}</strong>:
+        </p>
+        <ul class="mt-3 space-y-2 rounded-lg border border-divider bg-surface p-4 text-xs sm:text-sm">
+          <li>
+            • <strong>Salário Mínimo ({formatBRL(SALARIO_MINIMO_2026)}) e Tabela Progressiva do INSS (teto de {formatBRL(TETO_INSS_2026)}):</strong>{' '}
+            Portaria Interministerial MPS/MF nº 13, de 9 de janeiro de 2026.
+          </li>
+          <li>
+            • <strong>IRRF Mensal, Desconto Simplificado ({formatBRL(IRRF_MONTHLY_PARAMS_2026.simplifiedDiscount)}) e Isenção até {formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.fullExemptionGrossLimit)} (com redutor linear até {formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.phaseOutGrossLimit)}):</strong>{' '}
+            Lei nº 9.250/1995 atualizada pela Lei nº 15.270, de 26 de novembro de 2025.
+          </li>
+          <li>
+            • <strong>Tributação Exclusiva de PLR:</strong> Lei nº 10.101/2000 (isenta de INSS e com faixa própria de isenção de IRRF).
+          </li>
+          <li>
+            • <strong>MEI (teto anual de {formatBRL(MEI_PARAMS_2026.annualCeiling)} em {TAX_YEAR}) e Simples Nacional (Anexos III e V + Fator R de 28%):</strong>{' '}
+            Lei Complementar nº 123/2006.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="font-serif text-xl font-bold text-ink">
+          3. Critério de anualização justa ({COMMERCIAL_YEAR_DAYS} dias / 12 meses)
+        </h2>
+        <p class="mt-2">
+          Para comparar regimes com estruturas temporais diferentes sem distorções, adotamos o ano
+          comercial trabalhista de <strong>{COMMERCIAL_YEAR_DAYS} dias (12 meses de 30 dias)</strong>:
+        </p>
+        <ul class="mt-2 list-disc space-y-1.5 pl-5">
+          <li>
+            Na <strong>CLT</strong>, o pacote anual soma 11 meses de salário habitual + 1 mês de
+            férias acrescido de 1/3 constitucional + 13º salário (com tributação exclusiva) + 12
+            meses de benefícios isentos + FGTS sobre todas as verbas salariais, dividindo o
+            montante final por 12.
+          </li>
+          <li>
+            No <strong>PJ</strong>, os dias de descanso não remunerados reduzem proporcionalmente
+            os meses faturados no ano (ex.: 30 dias sem faturar equivalem a 11 meses de emissão de
+            nota), enquanto custos recorrentes como contabilidade, plano de saúde e DAS-MEI são
+            contabilizados pelos 12 meses completos do ano.
+          </li>
+        </ul>
+      </section>
+
+      <section class="rounded-lg border border-divider bg-paper-muted/70 p-4 text-xs leading-relaxed">
+        <strong class="block font-mono uppercase tracking-wider text-ink">
+          Aviso de Caráter Informativo
+        </strong>
+        <p class="mt-1">
+          As ferramentas do Calcula-justo têm finalidade educativa e de planejamento financeiro.
+          Convenções coletivas sindicais, alíquotas municipais específicas de ISS, regimes
+          especiais e particularidades societárias podem alterar valores reais. Consulte sempre um
+          contador registrado no CRC antes de abrir, migrar ou encerrar empresa.
+        </p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

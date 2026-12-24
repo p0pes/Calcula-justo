@@ -1,0 +1,339 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import { CltVsPjCalculator } from '@/components/calculators/clt-vs-pj/CltVsPjCalculator';
+import {
+  FATOR_R_THRESHOLD,
+  FGTS_RATE,
+  INSS_CLT_BRACKETS_2026,
+  IRRF_MONTHLY_PARAMS_2026,
+  MEI_PARAMS_2026,
+  SALARIO_MINIMO_2026,
+  SIMPLES_ANEXO_III_2026,
+  SIMPLES_ANEXO_V_2026,
+  TAX_YEAR,
+  TETO_INSS_2026,
+} from '@/config/tax-tables';
+import {
+  formatBRL,
+  formatPercent,
+} from '@/components/calculators/clt-vs-pj/formatters';
+
+const faqItems = [
+  {
+    question:
+      'Quanto preciso ganhar como PJ para valer a pena sair da CLT em 2026?',
+    answer: `Não existe um multiplicador fixo único (como "1,5x"), porque em ${TAX_YEAR} quem ganha até ${formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.fullExemptionGrossLimit)} brutos na CLT está isento de IRRF (Lei nº 15.270/2025). Em faixas até R$ 5 mil, o PJ costuma precisar pagar entre 35% e 55% a mais que o bruto CLT para compensar 13º, 1/3 de férias, FGTS e benefícios. Já em salários acima de R$ 10 mil (onde a CLT paga até 27,5% de IRRF), o Simples Nacional com Fator R (iniciando em 6% no Anexo III) torna o PJ competitivo a partir de 25% a 40% acima do bruto CLT. Use a aba "Descobrir Equivalente" no topo da página para achar o valor exato para o seu pacote.`,
+  },
+  {
+    question: 'O que é o Fator R (28%) no Simples Nacional e como ele reduz impostos?',
+    answer: `O Fator R é a proporção entre a folha de pagamento (incluindo o pró-labore do sócio) e o faturamento bruto dos últimos 12 meses. Atividades intelectuais e de tecnologia começam originalmente no Anexo V (alíquota inicial de ${formatPercent(SIMPLES_ANEXO_V_2026[0].nominalRate, 1)}). Porém, quando você define um pró-labore de pelo menos ${formatPercent(FATOR_R_THRESHOLD, 0)} do faturamento, sua empresa migra legalmente para o Anexo III, reduzindo a alíquota inicial do DAS para ${formatPercent(SIMPLES_ANEXO_III_2026[0].nominalRate, 0)}. Mesmo pagando 11% de INSS sobre o pró-labore, a economia tributária total costuma passar de 5 a 7 pontos percentuais sobre todo o faturamento.`,
+  },
+  {
+    question: 'Programador, designer, engenheiro ou consultor pode ser MEI?',
+    answer: `Não. A legislação do Microempreendedor Individual veda atividades intelectuais, científicas, técnicas, de desenvolvimento de software, consultoria, engenharia e marketing estratégico, além de limitar o faturamento anual em ${TAX_YEAR} a ${formatBRL(MEI_PARAMS_2026.annualCeiling)} (média de ${formatBRL(MEI_PARAMS_2026.monthlyAverageCeiling)}/mês). Para essas profissões, o enquadramento regular mais enxuto é a Microempresa (ME) optante pelo Simples Nacional com Fator R.`,
+  },
+  {
+    question: 'Como a isenção de Imposto de Renda até R$ 5.000 em 2026 afeta CLT e PJ?',
+    answer: `A Lei nº 15.270/2025 instituiu um redutor mensal de até ${formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.maxFullExemptionReducer)} que zera o IRRF para rendimentos tributáveis brutos de até ${formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.fullExemptionGrossLimit)}/mês e reduz gradualmente o imposto até ${formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.phaseOutGrossLimit)}/mês. Isso beneficia tanto o trabalhador CLT nessa faixa quanto o profissional PJ que usa o Fator R: para faturamentos PJ de até ~R$ 17.850/mês, o pró-labore de 28% fica abaixo de R$ 5.000, pagando R$ 0,00 de IRRF na pessoa física.`,
+  },
+  {
+    question: 'Por que a calculadora considera 11 meses comuns + férias + 13º na CLT?',
+    answer: `Em um ano de 12 meses de contrato CLT, o trabalhador trabalha cerca de 11 meses recebendo seu salário mensal habitual e tira 1 mês (30 dias) de férias remuneradas acrescidas de 1/3 constitucional, além de receber o 13º salário integral. Somar 12 salários + férias inteiras contaria o mês de férias duas vezes. Por isso, o cálculo correto soma 11 holerites mensais + 1 pagamento completo de férias (1 + 1/3) + 13º salário + benefícios de 12 meses + FGTS.`,
+  },
+];
+
+const pageJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Comparador CLT vs. PJ / MEI 2026 — Calcula-justo',
+    url: 'https://calculajusto.com.br/clt-vs-pj',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'pt-BR',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'BRL',
+    },
+    description:
+      'Simulador gratuito e auditável para comparar propostas CLT vs. PJ (Simples Nacional Fator R, Anexo V e MEI) com tabelas oficiais de 2026.',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`Calculadora CLT vs. PJ ${TAX_YEAR} (com Fator R, MEI e IR Isento até R$ 5 mil) — Calcula-justo`}
+  description={`Compare CLT vs. PJ ou descubra quanto cobrar no CNPJ para empatar com a carteira assinada. Atualizado com INSS ${TAX_YEAR}, isenção de IRRF até R$ 5.000, FGTS, férias e Fator R.`}
+  canonicalPath="/clt-vs-pj"
+  jsonLd={pageJsonLd}
+>
+  <div class="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-12">
+    <!-- Cabeçalho da Página Dedicada -->
+    <header class="border-b border-divider pb-7">
+      <h1 class="font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        Calculadora CLT vs. PJ / MEI ({TAX_YEAR})
+      </h1>
+      <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
+        Compare carteira assinada e pessoa jurídica com 13º, férias, FGTS,
+        INSS, isenção de IRRF até {formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.fullExemptionGrossLimit)} e Fator R.
+      </p>
+    </header>
+
+    <!-- Calculadora Interativa -->
+    <section class="mt-9" aria-label="Simulador interativo CLT vs. PJ">
+      <CltVsPjCalculator client:load />
+    </section>
+
+    <!-- Conteúdo Editorial Aprofundado para Leitura e SEO -->
+    <article
+      id="guia-completo"
+      class="mt-16 scroll-mt-8 border-t border-divider pt-12"
+    >
+      <div class="max-w-3xl">
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-moss">
+          Guia de Transparência • Ano-Calendário {TAX_YEAR}
+        </span>
+        <h2 class="mt-2 font-serif text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+          Como comparar CLT e PJ sem cair em contas incompletas
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
+          O erro mais comum ao avaliar uma proposta PJ é olhar apenas para o valor líquido que
+          cai na conta bancária em um mês comum da CLT. Na carteira assinada, parte relevante da
+          sua remuneração anual fica distribuída em direitos diferidos e benefícios indiretos; no
+          CNPJ, você recebe tudo na nota fiscal, mas assume impostos, contabilidade, plano de
+          saúde e os dias do ano em que parar para descansar.
+        </p>
+
+        <!-- Seção 1: O que entra de cada lado -->
+        <h3 class="mt-8 font-serif text-xl font-bold text-ink">
+          1. O pacote anualizado real de cada modalidade
+        </h3>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div class="ledger-card rounded-lg p-4">
+            <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-navy">
+              O que soma na CLT (12 meses)
+            </h4>
+            <ul class="mt-2.5 space-y-1.5 text-xs leading-relaxed text-ink-muted">
+              <li>• <strong>11 holerites mensais</strong> líquidos (após INSS e IRRF);</li>
+              <li>• <strong>1 mês de férias + 1/3 constitucional</strong> remunerado;</li>
+              <li>• <strong>13º salário</strong> com tributação exclusiva na fonte;</li>
+              <li>• <strong>FGTS ({formatPercent(FGTS_RATE, 0)})</strong> depositado sobre salários, férias e 13º (~8,89% da renda anual);</li>
+              <li>• <strong>VR/VA, auxílios e plano de saúde</strong> isentos de imposto.</li>
+            </ul>
+          </div>
+
+          <div class="ledger-card rounded-lg p-4">
+            <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-moss">
+              O que desconta no PJ (12 meses)
+            </h4>
+            <ul class="mt-2.5 space-y-1.5 text-xs leading-relaxed text-ink-muted">
+              <li>• <strong>DAS mensal</strong> da empresa (MEI fixo ou Simples Nacional);</li>
+              <li>• <strong>INSS do sócio (11%)</strong> e eventual IRRF sobre o pró-labore;</li>
+              <li>• <strong>Dias sem faturar</strong> (ex.: 30 dias de férias = 11 meses faturados no ano);</li>
+              <li>• <strong>12 mensalidades</strong> de contabilidade e plano de saúde pagos do bolso.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Seção 2: Fator R e Tabelas do Simples Nacional -->
+        <h3 class="mt-10 font-serif text-xl font-bold text-ink">
+          2. Fator R ({formatPercent(FATOR_R_THRESHOLD, 0)}): Anexo III vs. Anexo V no Simples Nacional
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+          Para profissionais de TI, engenharia, design, publicidade e consultoria, o Simples
+          Nacional enquadra a atividade originalmente no <strong>Anexo V</strong> (que começa em{' '}
+          <strong class="font-mono text-ink">{formatPercent(SIMPLES_ANEXO_V_2026[0].nominalRate, 1)}</strong>).
+          Contudo, se a folha de pagamento (seu pró-labore) representar ao menos{' '}
+          <strong class="font-mono text-ink">{formatPercent(FATOR_R_THRESHOLD, 0)}</strong> do faturamento bruto,
+          a tributação cai para o <strong>Anexo III</strong> (iniciando em{' '}
+          <strong class="font-mono text-moss">{formatPercent(SIMPLES_ANEXO_III_2026[0].nominalRate, 0)}</strong>).
+        </p>
+
+        <div class="mt-4 overflow-x-auto rounded-lg border border-divider bg-surface">
+          <table class="w-full text-left font-mono text-xs tabular-nums">
+            <thead class="border-b border-divider bg-paper-muted/80 text-[11px] uppercase text-ink-muted">
+              <tr>
+                <th class="px-3.5 py-2.5">Faixa RBT12 (12 meses)</th>
+                <th class="px-3.5 py-2.5 text-moss">Anexo III (c/ Fator R)</th>
+                <th class="px-3.5 py-2.5 text-terracotta">Anexo V (s/ Fator R)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-divider">
+              {
+                SIMPLES_ANEXO_III_2026.map((b3, idx) => {
+                  const b5 = SIMPLES_ANEXO_V_2026[idx];
+                  const prevLimit =
+                    idx === 0 ? 0 : SIMPLES_ANEXO_III_2026[idx - 1].upToRbt12;
+                  return (
+                    <tr>
+                      <td class="px-3.5 py-2 text-ink">
+                        {idx === 0
+                          ? `Até ${formatBRL(b3.upToRbt12)}`
+                          : `De ${formatBRL(prevLimit + 0.01)} a ${formatBRL(b3.upToRbt12)}`}
+                      </td>
+                      <td class="px-3.5 py-2 font-semibold text-moss">
+                        {formatPercent(b3.nominalRate, 2)}
+                        {b3.deduction > 0 && (
+                          <span class="block text-[10px] font-normal text-ink-subtle">
+                            deduz {formatBRL(b3.deduction)}
+                          </span>
+                        )}
+                      </td>
+                      <td class="px-3.5 py-2 font-semibold text-terracotta">
+                        {formatPercent(b5.nominalRate, 2)}
+                        {b5.deduction > 0 && (
+                          <span class="block text-[10px] font-normal text-ink-subtle">
+                            deduz {formatBRL(b5.deduction)}
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Seção 3: Tabelas INSS e IRRF 2026 -->
+        <h3 class="mt-10 font-serif text-xl font-bold text-ink">
+          3. Tabelas Oficiais de INSS e IRRF vigentes em {TAX_YEAR}
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+          Todos os cálculos seguem o salário mínimo de{' '}
+          <strong class="font-mono text-ink">{formatBRL(SALARIO_MINIMO_2026)}</strong>, o teto
+          previdenciário de <strong class="font-mono text-ink">{formatBRL(TETO_INSS_2026)}</strong>{' '}
+          (Portaria Interministerial MPS/MF nº 13/2026) e a nova regra do Imposto de Renda
+          (Lei nº 15.270/2025), que compara automaticamente o desconto simplificado mensal de{' '}
+          <strong class="font-mono text-ink">{formatBRL(IRRF_MONTHLY_PARAMS_2026.simplifiedDiscount)}</strong>{' '}
+          com as deduções legais e aplica o redutor de isenção total até{' '}
+          <strong class="font-mono text-moss">
+            {formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.fullExemptionGrossLimit)}
+          </strong>{' '}
+          brutos (e redução gradual até{' '}
+          <strong class="font-mono text-ink">
+            {formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.phaseOutGrossLimit)}
+          </strong>).
+        </p>
+
+        <div class="mt-4 grid gap-4 md:grid-cols-2">
+          <!-- Tabela INSS 2026 -->
+          <div class="overflow-x-auto rounded-lg border border-divider bg-surface">
+            <div class="border-b border-divider bg-paper-muted/80 px-3.5 py-2 font-mono text-[11px] font-bold uppercase text-navy">
+              INSS Progressivo CLT ({TAX_YEAR})
+            </div>
+            <table class="w-full text-left font-mono text-xs tabular-nums">
+              <thead class="border-b border-divider text-[10px] uppercase text-ink-subtle">
+                <tr>
+                  <th class="px-3 py-2">Salário de Contribuição</th>
+                  <th class="px-3 py-2">Alíquota</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-divider">
+                {
+                  INSS_CLT_BRACKETS_2026.map((b) => (
+                    <tr>
+                      <td class="px-3 py-2 text-ink">
+                        {b.lowerBound === 0
+                          ? `Até ${formatBRL(b.upperBound)}`
+                          : `${formatBRL(b.lowerBound + 0.01)} a ${formatBRL(b.upperBound)}`}
+                      </td>
+                      <td class="px-3 py-2 font-semibold text-navy">
+                        {formatPercent(b.rate, 1)}
+                      </td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Tabela IRRF 2026 -->
+          <div class="overflow-x-auto rounded-lg border border-divider bg-surface">
+            <div class="border-b border-divider bg-paper-muted/80 px-3.5 py-2 font-mono text-[11px] font-bold uppercase text-navy">
+              Tabela Base IRRF Mensal ({TAX_YEAR})
+            </div>
+            <table class="w-full text-left font-mono text-xs tabular-nums">
+              <thead class="border-b border-divider text-[10px] uppercase text-ink-subtle">
+                <tr>
+                  <th class="px-3 py-2">Base após deduções</th>
+                  <th class="px-3 py-2">Alíq. / Dedução</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-divider">
+                {
+                  IRRF_MONTHLY_PARAMS_2026.brackets.map((b, idx) => {
+                    const prev =
+                      idx === 0
+                        ? 0
+                        : IRRF_MONTHLY_PARAMS_2026.brackets[idx - 1].upTo;
+                    return (
+                      <tr>
+                        <td class="px-3 py-2 text-ink">
+                          {idx === 0
+                            ? `Até ${formatBRL(b.upTo)}`
+                            : Number.isFinite(b.upTo)
+                              ? `${formatBRL(prev + 0.01)} a ${formatBRL(b.upTo)}`
+                              : `Acima de ${formatBRL(prev)}`}
+                        </td>
+                        <td class="px-3 py-2 font-semibold text-navy">
+                          {b.rate === 0
+                            ? 'Isento'
+                            : `${formatPercent(b.rate, 1)} (-${formatBRL(b.deduction)})`}
+                        </td>
+                      </tr>
+                    );
+                  })
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Seção 4: FAQ Estruturado em Acordeão Nativo (Zero JS) -->
+        <section class="mt-12 border-t border-divider pt-10" aria-labelledby="faq-heading">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-navy">
+            Dúvidas Comuns
+          </span>
+          <h2 id="faq-heading" class="mt-1.5 font-serif text-2xl font-bold text-ink">
+            Perguntas Frequentes sobre CLT vs. PJ
+          </h2>
+
+          <div class="mt-5 space-y-3">
+            {
+              faqItems.map((faq) => (
+                <details class="group rounded-lg border border-divider bg-surface">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-ink hover:bg-paper-muted/50">
+                    <span>{faq.question}</span>
+                    <span
+                      aria-hidden="true"
+                      class="font-mono text-xs text-ink-muted transition-transform group-open:rotate-180"
+                    >
+                      ▾
+                    </span>
+                  </summary>
+                  <div class="border-t border-divider px-4 py-3.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
+                    {faq.answer}
+                  </div>
+                </details>
+              ))
+            }
+          </div>
+        </section>
+      </div>
+    </article>
+  </div>
+</BaseLayout>

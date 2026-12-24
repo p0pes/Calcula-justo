@@ -1,0 +1,55 @@
+---
+import Logo from '@/components/brand/Logo.astro';
+import { TAX_YEAR } from '@/config/tax-tables';
+
+const currentPath = Astro.url.pathname;
+
+const navItems = [
+  { href: '/clt-vs-pj', label: 'CLT vs. PJ' },
+  { href: '/sobre', label: 'Metodologia' },
+];
+---
+
+<header class="border-b border-divider bg-paper/95 backdrop-blur-xs">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-4 py-4 sm:px-6">
+    <a
+      href="/"
+      class="rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+      aria-label="Calcula-justo — Página inicial"
+    >
+      <Logo />
+    </a>
+
+    <div class="flex items-center gap-6">
+      <nav aria-label="Navegação principal" class="flex items-center gap-6">
+        {
+          navItems.map((item) => {
+            const isActive =
+              currentPath === item.href || currentPath === `${item.href}/`;
+            return (
+              <a
+                href={item.href}
+                class:list={[
+                  'text-sm font-medium transition-colors',
+                  isActive
+                    ? 'text-navy underline decoration-moss decoration-2 underline-offset-4'
+                    : 'text-ink-muted hover:text-ink',
+                ]}
+              >
+                {item.label}
+              </a>
+            );
+          })
+        }
+      </nav>
+
+      <span
+        class="hidden items-center gap-1.5 rounded border border-divider bg-surface px-2.5 py-1 font-mono text-[11px] text-ink-muted sm:inline-flex"
+        title="Cálculos executados localmente com tabelas oficiais vigentes"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-moss" aria-hidden="true"></span>
+        <span>Tabelas {TAX_YEAR}</span>
+      </span>
+    </div>
+  </div>
+</header>

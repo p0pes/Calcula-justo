@@ -1,0 +1,76 @@
+---
+import Logo from '@/components/brand/Logo.astro';
+import { getActiveCalculators, getUpcomingCalculators } from '@/config/calculators';
+
+const activeCalcs = getActiveCalculators();
+const upcomingCalcs = getUpcomingCalculators();
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="mt-16 border-t border-divider bg-paper-muted/70 text-sm text-ink-muted">
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div class="grid gap-8 md:grid-cols-12">
+      <div class="md:col-span-5">
+        <a href="/" class="inline-block" aria-label="Calcula-justo">
+          <Logo />
+        </a>
+        <p class="mt-3 max-w-sm text-xs leading-relaxed text-ink-muted">
+          Calculadoras trabalhistas e tributárias gratuitas, rápidas e com memória de
+          cálculo aberta passo a passo. Nenhum dado digitado sai do seu navegador.
+        </p>
+      </div>
+
+      <div class="md:col-span-4">
+        <h2 class="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
+          Ferramentas
+        </h2>
+        <ul class="mt-3 space-y-2 text-xs">
+          {
+            activeCalcs.map((calc) => (
+              <li>
+                <a href={calc.slug} class="font-medium text-navy hover:underline">
+                  {calc.title}
+                </a>
+              </li>
+            ))
+          }
+          {
+            upcomingCalcs.map((calc) => (
+              <li class="flex items-center gap-2 text-ink-subtle">
+                <span>{calc.shortTitle}</span>
+                <span class="rounded border border-divider bg-paper px-1.5 py-0.5 font-mono text-[10px] uppercase">
+                  Em breve
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="md:col-span-3">
+        <h2 class="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
+          Transparência
+        </h2>
+        <ul class="mt-3 space-y-2 text-xs">
+          <li>
+            <a href="/sobre" class="hover:text-ink hover:underline">
+              Metodologia e Fontes Oficiais
+            </a>
+          </li>
+          <li>
+            <a href="/privacidade" class="hover:text-ink hover:underline">
+              Política de Privacidade (LGPD)
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-8 flex flex-col justify-between gap-3 border-t border-divider pt-6 text-xs text-ink-subtle sm:flex-row sm:items-center">
+      <p>© {currentYear} Calcula-justo. Uso gratuito e informativo.</p>
+      <p>
+        Simulações não substituem consultoria contábil ou jurídica individualizada.
+      </p>
+    </div>
+  </div>
+</footer>

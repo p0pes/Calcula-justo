@@ -1,0 +1,86 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import { CltVsPjCalculator } from '@/components/calculators/clt-vs-pj/CltVsPjCalculator';
+import { getUpcomingCalculators } from '@/config/calculators';
+
+const upcomingCalculators = getUpcomingCalculators();
+
+const homeJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Calcula-justo — Comparador CLT vs. PJ / MEI',
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'Web',
+  inLanguage: 'pt-BR',
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'BRL',
+  },
+  description:
+    'Calculadora gratuita para comparar salário CLT vs. PJ (MEI ou Simples Nacional com Fator R) com tabelas oficiais de 2026 e memória de cálculo passo a passo.',
+};
+---
+
+<BaseLayout
+  title="Calcula-justo — Comparador CLT vs. PJ / MEI (Tabelas 2026)"
+  description="Descubra quanto sobra líquido de verdade entre CLT e PJ (MEI ou Simples Nacional com Fator R). Calculadora rápida, gratuita, sem cadastro e com conta aberta."
+  canonicalPath="/"
+  jsonLd={homeJsonLd}
+>
+  <section class="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-12">
+    <!-- Cabeçalho Editorial Enxuto e Arejado -->
+    <div class="border-b border-divider pb-7">
+      <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <h1 class="font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            Comparador CLT vs. PJ / MEI
+          </h1>
+          <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
+            Veja quanto sobra líquido de verdade considerando 13º, férias, FGTS,
+            INSS, IRRF 2026 e Simples Nacional.
+          </p>
+        </div>
+        <a
+          href="/clt-vs-pj#guia-completo"
+          class="shrink-0 font-mono text-xs font-medium text-navy underline decoration-moss decoration-2 underline-offset-4 hover:text-ink"
+        >
+          Entender a conta →
+        </a>
+      </div>
+    </div>
+
+    <!-- Ilha Interativa Principal -->
+    <div class="mt-9">
+      <CltVsPjCalculator client:load />
+    </div>
+
+    <!-- Vitrine discreta de próximas calculadoras (abaixo da dobra) -->
+    <section class="mt-20 border-t border-divider pt-12" aria-labelledby="proximas-ferramentas">
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h2 id="proximas-ferramentas" class="font-serif text-xl font-semibold text-ink">
+          Próximas ferramentas do portal
+        </h2>
+        <span class="font-mono text-xs text-ink-subtle">Em desenvolvimento</span>
+      </div>
+
+      <div class="mt-6 grid gap-5 sm:grid-cols-3">
+        {
+          upcomingCalculators.map((calc) => (
+            <article class="rounded-lg border border-divider bg-paper-muted/60 p-5">
+              <span class="font-mono text-[11px] uppercase tracking-wider text-navy">
+                {calc.categoryLabel}
+              </span>
+              <h3 class="mt-2.5 font-serif text-base font-semibold text-ink">
+                {calc.title}
+              </h3>
+              <p class="mt-2 text-xs leading-relaxed text-ink-muted">
+                {calc.description}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+  </section>
+</BaseLayout>

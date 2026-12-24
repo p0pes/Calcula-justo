@@ -1,0 +1,41 @@
+name: CI — Testes, Tipagem e Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Vitest, Astro Check e Build Estático
+    runs-on: ubuntu-latest
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências (npm ci)
+        run: npm ci
+
+      - name: Rodar testes unitários (Vitest)
+        run: npm test
+
+      - name: Verificar tipagem TypeScript e Astro (astro check)
+        run: npm run check
+
+      - name: Validar build estático de produção (astro build)
+        run: npm run build
