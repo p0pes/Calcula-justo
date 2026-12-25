@@ -1,0 +1,113 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import { DecimoTerceiroCalculator } from '@/components/calculators/decimo-terceiro/DecimoTerceiroCalculator';
+import { IRRF_MONTHLY_PARAMS_2026, TAX_YEAR } from '@/config/tax-tables';
+import { formatBRL } from '@/components/calculators/clt-vs-pj/formatters';
+
+const faqItems = [
+  {
+    question: 'Quando são pagas a 1ª e a 2ª parcelas do 13º salário?',
+    answer:
+      'Pela Lei nº 4.749/1965, a 1ª parcela (metade do valor bruto proporcional, sem nenhum desconto) deve ser paga entre 1º de fevereiro e 30 de novembro. Já a 2ª parcela (com todos os descontos de INSS e IRRF sobre o valor integral do 13º) deve ser paga até o dia 20 de dezembro.',
+  },
+  {
+    question: `O 13º salário também tem isenção de Imposto de Renda até ${formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.fullExemptionGrossLimit)} em ${TAX_YEAR}?`,
+    answer: `Sim. O 13º salário possui tributação exclusiva na fonte (separada do salário de dezembro) e aplica a mesma tabela mensal vigente em ${TAX_YEAR}, incluindo o redutor da Lei nº 15.270/2025 que zera o IRRF para 13º bruto de até ${formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.fullExemptionGrossLimit)}.`,
+  },
+  {
+    question: 'Quantos dias preciso trabalhar no mês para ganhar 1/12 de 13º?',
+    answer:
+      'A partir de 15 dias trabalhados dentro do mesmo mês civil, o trabalhador garante direito a 1/12 avos completos do décimo terceiro salário.',
+  },
+];
+
+const pageJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `Calculadora de 13º Salário Líquido (${TAX_YEAR}) — Justio`,
+    url: 'https://calcula-justo.peullopes1.workers.dev/decimo-terceiro',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'pt-BR',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+    description: `Calcule a 1ª e a 2ª parcela do 13º salário líquido em ${TAX_YEAR} com INSS progressivo e isenção de IRRF até R$ 5.000.`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`Calculadora de 13º Salário ${TAX_YEAR} (1ª e 2ª Parcela Líquidas) — Justio`}
+  description={`Descubra quanto você vai receber na 1ª e na 2ª parcela do 13º salário em ${TAX_YEAR}, com INSS progressivo e IRRF isento até R$ 5.000.`}
+  canonicalPath="/decimo-terceiro"
+  jsonLd={pageJsonLd}
+>
+  <div class="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-12">
+    <header class="no-print border-b border-divider pb-7">
+      <h1 class="font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        Calculadora de 13º Salário Líquido ({TAX_YEAR})
+      </h1>
+      <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
+        Simule o valor exato da 1ª parcela (sem descontos) e da 2ª parcela (com
+        INSS e IRRF exclusivo de {TAX_YEAR}), integral ou proporcional.
+      </p>
+    </header>
+
+    <section class="mt-9" aria-label="Calculadora de 13º Salário">
+      <DecimoTerceiroCalculator client:load />
+    </section>
+
+    <article class="no-print mt-16 border-t border-divider pt-12">
+      <div class="max-w-3xl">
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-moss">
+          Tributação Exclusiva • {TAX_YEAR}
+        </span>
+        <h2 class="mt-2 font-serif text-2xl font-bold tracking-tight text-ink">
+          Por que a 2ª parcela do 13º sempre vem menor que a 1ª?
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
+          Na 1ª parcela (paga até 30 de novembro ou junto às férias), a empresa adianta exatamente
+          <strong>50% do valor bruto</strong> sem reter nenhum imposto. Já na 2ª parcela (até 20 de
+          dezembro), o INSS e o Imposto de Renda são calculados sobre o <strong>13º inteiro</strong>
+          e descontados de uma só vez sobre a metade restante — sem se misturar com o salário normal
+          do mês de dezembro.
+        </p>
+
+        <section class="mt-12 border-t border-divider pt-10" aria-labelledby="faq-13">
+          <h2 id="faq-13" class="font-serif text-2xl font-bold text-ink">
+            Perguntas Frequentes sobre o 13º Salário
+          </h2>
+          <div class="mt-5 space-y-3">
+            {
+              faqItems.map((faq) => (
+                <details class="group rounded-lg border border-divider bg-surface">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-ink hover:bg-paper-muted/50">
+                    <span>{faq.question}</span>
+                    <span
+                      aria-hidden="true"
+                      class="font-mono text-xs text-ink-muted transition-transform group-open:rotate-180"
+                    >
+                      ▾
+                    </span>
+                  </summary>
+                  <div class="border-t border-divider px-4 py-3.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
+                    {faq.answer}
+                  </div>
+                </details>
+              ))
+            }
+          </div>
+        </section>
+      </div>
+    </article>
+  </div>
+</BaseLayout>

@@ -222,3 +222,22 @@ export const HIGH_DIVIDEND_ALERT_2026 = {
   monthlyExemptionLimit: 50000.0,
   withholdingRate: 0.1,
 } as const;
+
+/**
+ * Tabela Oficial do Seguro-Desemprego — 2026 (MTE / CODEFAT, vigência 11/01/2026)
+ * Piso: R$ 1.621,00 (Salário Mínimo) | Teto: R$ 2.518,65.
+ */
+export const SEGURO_DESEMPREGO_2026 = {
+  floorAmount: SALARIO_MINIMO_2026,
+  ceilingAmount: 2518.65,
+  bracket1Limit: 2222.17,
+  bracket1Multiplier: 0.8,
+  bracket2Limit: 3703.99,
+  bracket2BaseAmount: 1777.74,
+  bracket2ExcessMultiplier: 0.5,
+  minMonthsByRequest: {
+    first: 12,
+    second: 9,
+    thirdPlus: 6,
+  },
+} as const;

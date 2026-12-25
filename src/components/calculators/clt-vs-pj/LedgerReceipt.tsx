@@ -1,17 +1,20 @@
 import type { ComparisonResult } from '@/lib/calculators/clt-vs-pj/types';
 import { ContextualSlot } from '@/components/monetization/ContextualSlot';
+import { PrintReceiptButton } from '@/components/calculators/shared/PrintReceiptButton';
 import { formatBRL, formatPercent } from './formatters';
 
 interface LedgerReceiptProps {
   result: ComparisonResult;
   isOpenBreakdown: boolean;
   onToggleBreakdown: () => void;
+  onOpenBreakdown?: () => void;
 }
 
 export function LedgerReceipt({
   result,
   isOpenBreakdown,
   onToggleBreakdown,
+  onOpenBreakdown,
 }: LedgerReceiptProps) {
   const { clt, pj, winner, mode } = result;
   const absMonthlyDiff = Math.abs(result.monthlyDifferencePjMinusClt);
@@ -248,7 +251,7 @@ export function LedgerReceipt({
             type="button"
             aria-expanded={isOpenBreakdown}
             onClick={onToggleBreakdown}
-            className="flex w-full cursor-pointer items-center justify-between rounded-md border border-divider bg-paper px-4 py-3 text-left font-mono text-xs font-semibold text-ink transition-colors hover:bg-paper-muted"
+            className="no-print flex w-full cursor-pointer items-center justify-between rounded-md border border-divider bg-paper px-4 py-3 text-left font-mono text-xs font-semibold text-ink transition-colors hover:bg-paper-muted"
           >
             <span>
               {isOpenBreakdown
@@ -442,10 +445,14 @@ export function LedgerReceipt({
               </div>
             </div>
           )}
+
+          <PrintReceiptButton onBeforePrint={onOpenBreakdown} />
         </div>
       </div>
 
-      <ContextualSlot winner={winner} regime={pj.regime} />
+      <div className="no-print">
+        <ContextualSlot winner={winner} regime={pj.regime} />
+      </div>
     </div>
   );
 }

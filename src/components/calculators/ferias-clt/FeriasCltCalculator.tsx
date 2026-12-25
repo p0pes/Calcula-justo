@@ -7,6 +7,7 @@ import {
 import type { FeriasCltInputs } from '@/lib/calculators/ferias-clt/types';
 import { CurrencyField } from '@/components/calculators/clt-vs-pj/CurrencyField';
 import { formatBRL } from '@/components/calculators/clt-vs-pj/formatters';
+import { PrintReceiptButton } from '@/components/calculators/shared/PrintReceiptButton';
 
 const DAYS_OPTIONS = [15, 20, 30] as const;
 
@@ -50,7 +51,7 @@ export function FeriasCltCalculator() {
     <div className="pb-20 lg:pb-0">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
         {/* Coluna Esquerda */}
-        <div className="lg:col-span-7">
+        <div className="no-print lg:col-span-7">
           <div className="ledger-card rounded-lg p-6 sm:p-8">
             <CurrencyField
               id="input-ferias-gross"
@@ -242,7 +243,7 @@ export function FeriasCltCalculator() {
         {/* Coluna Direita Sticky: Recibo de Férias */}
         <div
           id="ferias-resultado"
-          className="scroll-mt-8 lg:sticky lg:top-6 lg:col-span-5"
+          className="print-receipt scroll-mt-8 lg:sticky lg:top-6 lg:col-span-5"
         >
           <div className="ledger-card rounded-lg border-t-4 border-t-moss p-6 sm:p-8">
             <div className="border-b border-divider pb-6">
@@ -318,7 +319,7 @@ export function FeriasCltCalculator() {
                 type="button"
                 aria-expanded={isBreakdownOpen}
                 onClick={() => setIsBreakdownOpen((prev) => !prev)}
-                className="flex w-full cursor-pointer items-center justify-between rounded-md border border-divider bg-paper px-4 py-3 text-left font-mono text-xs font-semibold text-ink transition-colors hover:bg-paper-muted"
+                className="no-print flex w-full cursor-pointer items-center justify-between rounded-md border border-divider bg-paper px-4 py-3 text-left font-mono text-xs font-semibold text-ink transition-colors hover:bg-paper-muted"
               >
                 <span>
                   {isBreakdownOpen
@@ -409,13 +410,17 @@ export function FeriasCltCalculator() {
                   </div>
                 </div>
               )}
+
+              <PrintReceiptButton
+                onBeforePrint={() => setIsBreakdownOpen(true)}
+              />
             </div>
           </div>
         </div>
       </div>
 
       {/* Barra Mobile */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-divider bg-surface/95 px-4 py-2.5 shadow-lg backdrop-blur-xs lg:hidden">
+      <div className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-divider bg-surface/95 px-4 py-2.5 shadow-lg backdrop-blur-xs lg:hidden">
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
           <div>
             <span className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-moss">

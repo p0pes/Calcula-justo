@@ -8,8 +8,10 @@ import {
   TAX_YEAR,
   TETO_INSS_2026,
 } from '@/config/tax-tables';
+import { PROGRAMMATIC_SALARIES } from '@/config/salary-seo-pages';
 import {
   formatBRL,
+  formatBRLWhole,
   formatPercent,
 } from '@/components/calculators/clt-vs-pj/formatters';
 
@@ -65,7 +67,7 @@ const pageJsonLd = [
   jsonLd={pageJsonLd}
 >
   <div class="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-12">
-    <header class="border-b border-divider pb-7">
+    <header class="no-print border-b border-divider pb-7">
       <h1 class="font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
         Calculadora de Salário Líquido CLT ({TAX_YEAR})
       </h1>
@@ -80,7 +82,7 @@ const pageJsonLd = [
       <SalarioLiquidoCalculator client:load />
     </section>
 
-    <article class="mt-16 border-t border-divider pt-12">
+    <article class="no-print mt-16 border-t border-divider pt-12">
       <div class="max-w-3xl">
         <span class="font-mono text-xs font-semibold uppercase tracking-wider text-moss">
           Tabelas Oficiais • {TAX_YEAR}
@@ -178,6 +180,27 @@ const pageJsonLd = [
                     {faq.answer}
                   </div>
                 </details>
+              ))
+            }
+          </div>
+        </section>
+
+        <section class="mt-12 border-t border-divider pt-10" aria-labelledby="faixas-rapidas">
+          <h2 id="faixas-rapidas" class="font-serif text-xl font-bold text-ink">
+            Cálculos prontos por faixa salarial ({TAX_YEAR})
+          </h2>
+          <p class="mt-1.5 text-xs text-ink-muted">
+            Confira o holerite líquido, férias, 13º e equivalência PJ para os salários mais pesquisados:
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            {
+              PROGRAMMATIC_SALARIES.map((s) => (
+                <a
+                  href={`/salario-liquido/${s}`}
+                  class="rounded border border-divider bg-surface px-3 py-1.5 font-mono text-xs tabular-nums text-ink-muted transition-colors hover:border-navy hover:text-ink"
+                >
+                  {formatBRLWhole(s)}
+                </a>
               ))
             }
           </div>

@@ -59,3 +59,31 @@
 .ledger-rule {
   border-color: var(--color-divider);
 }
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  html,
+  body {
+    background-color: #ffffff !important;
+    color: #18181b !important;
+    min-height: auto !important;
+  }
+
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-header {
+    display: block !important;
+  }
+
+  .print-receipt {
+    position: static !important;
+    max-width: 100% !important;
+  }
+}

@@ -76,6 +76,33 @@ export const CALCULATORS: readonly CalculatorMeta[] = [
     highlights: ['Abono isento de IR', '1/3 constitucional', 'Adiantamento 13º'],
   },
   {
+    id: 'decimo-terceiro',
+    slug: '/decimo-terceiro',
+    title: 'Calculadora de 13º Salário Líquido',
+    shortTitle: '13º Salário',
+    question: 'Quanto cai na 1ª e na 2ª parcela do décimo terceiro em 2026?',
+    description:
+      'Simule o 13º integral ou proporcional por meses trabalhados, separando a 1ª parcela sem descontos e a 2ª parcela com INSS e IRRF 2026.',
+    category: 'trabalho-e-renda',
+    categoryLabel: 'Trabalho & Renda',
+    status: 'active',
+    highlights: ['1ª e 2ª parcelas', 'Proporcional (1-12m)', 'IR exclusivo 2026'],
+  },
+  {
+    id: 'seguro-desemprego',
+    slug: '/seguro-desemprego',
+    title: 'Calculadora de Seguro-Desemprego',
+    shortTitle: 'Seguro-Desemprego',
+    question: 'Quantas parcelas e qual valor do Seguro-Desemprego vou receber?',
+    description:
+      'Calcule o valor exato da parcela pela tabela oficial do MTE 2026 (piso R$ 1.621 até o teto R$ 2.518,65) e descubra se tem direito a 3, 4 ou 5 cotas.',
+    category: 'trabalho-e-renda',
+    categoryLabel: 'Trabalho & Renda',
+    status: 'active',
+    badge: 'Tabela MTE 2026',
+    highlights: ['3, 4 ou 5 parcelas', 'Teto R$ 2.518,65', '1ª, 2ª ou 3ª+ vez'],
+  },
+  {
     id: 'fator-r-simples',
     slug: '/fator-r-simples',
     title: 'Calculadora de Fator R e Pró-Labore Ideal',

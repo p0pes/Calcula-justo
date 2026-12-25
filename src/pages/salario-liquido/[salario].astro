@@ -1,0 +1,264 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import { SalarioLiquidoCalculator } from '@/components/calculators/salario-liquido/SalarioLiquidoCalculator';
+import { PROGRAMMATIC_SALARIES } from '@/config/salary-seo-pages';
+import { IRRF_MONTHLY_PARAMS_2026, TAX_YEAR } from '@/config/tax-tables';
+import {
+  DEFAULT_SALARIO_LIQUIDO_INPUTS,
+  calculateSalarioLiquido,
+} from '@/lib/calculators/salario-liquido/engine';
+import {
+  DEFAULT_FERIAS_CLT_INPUTS,
+  calculateFeriasClt,
+} from '@/lib/calculators/ferias-clt/engine';
+import {
+  DEFAULT_DECIMO_TERCEIRO_INPUTS,
+  calculateDecimoTerceiro,
+} from '@/lib/calculators/decimo-terceiro/engine';
+import {
+  DEFAULT_COMPARISON_INPUTS,
+  compareCltVsPj,
+} from '@/lib/calculators/clt-vs-pj/engine';
+import {
+  formatBRL,
+  formatBRLWhole,
+  formatPercent,
+} from '@/components/calculators/clt-vs-pj/formatters';
+
+export function getStaticPaths() {
+  return PROGRAMMATIC_SALARIES.map((salary) => ({
+    params: { salario: String(salary) },
+    props: { salary },
+  }));
+}
+
+interface Props {
+  salary: number;
+}
+
+const { salary } = Astro.props;
+
+const sl = calculateSalarioLiquido({
+  ...DEFAULT_SALARIO_LIQUIDO_INPUTS,
+  grossMonthly: salary,
+});
+
+const ferias = calculateFeriasClt({
+  ...DEFAULT_FERIAS_CLT_INPUTS,
+  grossMonthly: salary,
+});
+
+const decimo = calculateDecimoTerceiro({
+  ...DEFAULT_DECIMO_TERCEIRO_INPUTS,
+  grossMonthly: salary,
+});
+
+const pjEquiv = compareCltVsPj({
+  ...DEFAULT_COMPARISON_INPUTS,
+  mode: 'reverse_clt_to_pj',
+  clt: {
+    ...DEFAULT_COMPARISON_INPUTS.clt,
+    grossMonthly: salary,
+    monthlyTaxFreeBenefits: 0,
+    companyHealthPlanValue: 0,
+  },
+});
+
+const salaryWhole = formatBRLWhole(salary);
+const salaryFull = formatBRL(salary);
+
+const irStatusText =
+  salary <= IRRF_MONTHLY_PARAMS_2026.reducer.fullExemptionGrossLimit
+    ? `isento de Imposto de Renda (${formatBRL(0)}) pela nova faixa de isenção até R$ 5.000 da Lei nº 15.270/2025`
+    : salary <= IRRF_MONTHLY_PARAMS_2026.reducer.phaseOutGrossLimit
+      ? `com desconto reduzido de IRRF de ${formatBRL(sl.irrf)} (economia de ${formatBRL(sl.irrfDetail.law15270Reducer)}/mês pelo redutor gradual da Lei nº 15.270/2025)`
+      : `com retenção de IRRF de ${formatBRL(sl.irrf)} pela tabela progressiva de ${TAX_YEAR}`;
+
+const faqItems = [
+  {
+    question: `Quanto é ${salaryWhole} bruto em salário líquido CLT em ${TAX_YEAR}?`,
+    answer: `Um salário bruto de ${salaryFull} na carteira assinada resulta em ${formatBRL(sl.netMonthly)} líquidos por mês em ${TAX_YEAR} (sem dependentes ou descontos extras). Os descontos oficiais são ${formatBRL(sl.inss)} de INSS progressivo e ${formatBRL(sl.irrf)} de IRRF.`,
+  },
+  {
+    question: `Quanto recebo de férias e 13º ganhando ${salaryWhole}?`,
+    answer: `Com salário bruto de ${salaryFull}, 30 dias de férias com 1/3 constitucional rendem ${formatBRL(ferias.totalNetPayout)} líquidos. Já o 13º salário integral soma ${formatBRL(decimo.totalNetPayout)} líquidos no ano (${formatBRL(decimo.firstInstallmentNet)} na 1ª parcela e ${formatBRL(decimo.secondInstallmentNet)} na 2ª parcela).`,
+  },
+  {
+    question: `Ganhando ${salaryWhole} na CLT, quanto pedir como PJ em ${TAX_YEAR}?`,
+    answer: `Considerando apenas salário, 13º, férias + 1/3 e FGTS (sem VR/plano de saúde), você precisaria faturar cerca de ${formatBRL(pjEquiv.pj.proposedGrossMonthly)}/mês no Simples Nacional com Fator R (descansando 30 dias no ano e pagando contabilidade) para empatar o mesmo ganho líquido real anualizado.`,
+  },
+];
+
+const pageJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+---
+
+<BaseLayout
+  title={`Salário de ${salaryWhole} Líquido em ${TAX_YEAR}: Quanto Sobra na Conta? — Justio`}
+  description={`Quem ganha ${salaryFull} bruto recebe ${formatBRL(sl.netMonthly)} líquidos na CLT em ${TAX_YEAR} (INSS de ${formatBRL(sl.inss)} e IRRF de ${formatBRL(sl.irrf)}). Veja holerite, férias, 13º e PJ equivalente.`}
+  canonicalPath={`/salario-liquido/${salary}`}
+  jsonLd={pageJsonLd}
+>
+  <div class="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-12">
+    <header class="no-print border-b border-divider pb-7">
+      <nav aria-label="Navegação" class="font-mono text-xs text-ink-subtle">
+        <a href="/" class="hover:text-ink hover:underline">Justio</a>
+        <span class="mx-1.5">/</span>
+        <a href="/salario-liquido" class="hover:text-ink hover:underline">
+          Salário Líquido
+        </a>
+        <span class="mx-1.5">/</span>
+        <span class="text-navy">{salaryWhole}</span>
+      </nav>
+
+      <h1 class="mt-3 font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        Salário de {salaryWhole} bruto: quanto cai líquido em {TAX_YEAR}?
+      </h1>
+      <p class="mt-3 max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">
+        Quem recebe <strong class="font-mono text-ink">{salaryFull}</strong> na
+        carteira assinada fica com{' '}
+        <strong class="font-mono text-moss">{formatBRL(sl.netMonthly)}</strong>{' '}
+        líquidos por mês em {TAX_YEAR}, após descontar{' '}
+        <strong class="font-mono text-terracotta">{formatBRL(sl.inss)}</strong>{' '}
+        de INSS ({formatPercent(sl.inssEffectiveRate)}) e {irStatusText}.
+      </p>
+    </header>
+
+    <!-- Resumo Contábil Rápido em 4 Indicadores -->
+    <section
+      class="no-print mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      aria-label="Resumo anual da faixa salarial"
+    >
+      <div class="ledger-card rounded-lg border-t-2 border-t-moss p-5">
+        <span class="font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
+          Líquido Mensal CLT
+        </span>
+        <p class="mt-1.5 font-mono text-xl font-bold tabular-nums text-moss">
+          {formatBRL(sl.netMonthly)}
+        </p>
+        <p class="mt-1 text-xs text-ink-muted">
+          FGTS empresa: +{formatBRL(sl.fgtsMonthly)}/mês
+        </p>
+      </div>
+
+      <a
+        href="/ferias-clt"
+        class="ledger-card block rounded-lg p-5 transition-colors hover:border-divider-strong"
+      >
+        <span class="font-mono text-[11px] uppercase tracking-wider text-navy">
+          Férias 30 dias (c/ 1/3) →
+        </span>
+        <p class="mt-1.5 font-mono text-xl font-bold tabular-nums text-ink">
+          {formatBRL(ferias.totalNetPayout)}
+        </p>
+        <p class="mt-1 text-xs text-ink-muted">Valor líquido antes de sair</p>
+      </a>
+
+      <a
+        href="/decimo-terceiro"
+        class="ledger-card block rounded-lg p-5 transition-colors hover:border-divider-strong"
+      >
+        <span class="font-mono text-[11px] uppercase tracking-wider text-navy">
+          13º Salário Líquido →
+        </span>
+        <p class="mt-1.5 font-mono text-xl font-bold tabular-nums text-ink">
+          {formatBRL(decimo.totalNetPayout)}
+        </p>
+        <p class="mt-1 text-xs text-ink-muted">
+          1ª: {formatBRL(decimo.firstInstallmentNet)} • 2ª:{' '}
+          {formatBRL(decimo.secondInstallmentNet)}
+        </p>
+      </a>
+
+      <a
+        href="/clt-vs-pj"
+        class="ledger-card block rounded-lg p-5 transition-colors hover:border-divider-strong"
+      >
+        <span class="font-mono text-[11px] uppercase tracking-wider text-moss">
+          PJ Equivalente (Fator R) →
+        </span>
+        <p class="mt-1.5 font-mono text-xl font-bold tabular-nums text-ink">
+          {formatBRL(pjEquiv.pj.proposedGrossMonthly)}
+        </p>
+        <p class="mt-1 text-xs text-ink-muted">Nota mensal p/ empatar</p>
+      </a>
+    </section>
+
+    <!-- Simulador Interativo Pré-Preenchido com este Salário -->
+    <section class="mt-10" aria-label="Personalizar cálculo">
+      <h2 class="no-print mb-5 font-serif text-xl font-bold text-ink">
+        Personalize para o seu caso (dependentes, VT 6% ou outros descontos)
+      </h2>
+      <SalarioLiquidoCalculator client:load initialGross={salary} />
+    </section>
+
+    <!-- FAQ da Faixa + Navegação para Outros Salários -->
+    <article class="no-print mt-16 border-t border-divider pt-12">
+      <div class="max-w-3xl">
+        <h2 class="font-serif text-2xl font-bold text-ink">
+          Dúvidas sobre o salário de {salaryWhole} em {TAX_YEAR}
+        </h2>
+        <div class="mt-5 space-y-3">
+          {
+            faqItems.map((faq) => (
+              <details
+                open
+                class="group rounded-lg border border-divider bg-surface"
+              >
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-ink">
+                  <span>{faq.question}</span>
+                  <span
+                    aria-hidden="true"
+                    class="font-mono text-xs text-ink-muted transition-transform group-open:rotate-180"
+                  >
+                    ▾
+                  </span>
+                </summary>
+                <div class="border-t border-divider px-4 py-3.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
+                  {faq.answer}
+                </div>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+
+      <section
+        class="mt-12 border-t border-divider pt-10"
+        aria-labelledby="outras-faixas"
+      >
+        <h2 id="outras-faixas" class="font-serif text-xl font-bold text-ink">
+          Consultar outras faixas de salário bruto ({TAX_YEAR})
+        </h2>
+        <div class="mt-4 flex flex-wrap gap-2">
+          {
+            PROGRAMMATIC_SALARIES.map((s) => {
+              const isCurrent = s === salary;
+              return (
+                <a
+                  href={`/salario-liquido/${s}`}
+                  aria-current={isCurrent ? 'page' : undefined}
+                  class:list={[
+                    'rounded border px-3 py-1.5 font-mono text-xs tabular-nums transition-colors',
+                    isCurrent
+                      ? 'border-navy bg-navy font-semibold text-paper'
+                      : 'border-divider bg-surface text-ink-muted hover:border-navy hover:text-ink',
+                  ]}
+                >
+                  {formatBRLWhole(s)}
+                </a>
+              );
+            })
+          }
+        </div>
+      </section>
+    </article>
+  </div>
+</BaseLayout>

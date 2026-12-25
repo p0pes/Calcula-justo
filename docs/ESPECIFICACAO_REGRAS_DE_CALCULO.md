@@ -362,6 +362,54 @@ Todas as calculadoras abaixo **devem reutilizar** as funções puras oficiais de
 
 ---
 
+### 4.5. Calculadora de 13º Salário Líquido (`/decimo-terceiro`)
+* **Base Legal:** *Lei nº 4.090/1962*, *Lei nº 4.749/1965*, *Portaria Interministerial MPS/MF nº 13/2026* e *Lei nº 15.270/2025*.
+* **Entradas:** `salarioBruto`, `mediaAdicionais` (horas extras/comissões), `mesesTrabalhados` (`1` a `12` avos com `>= 15` dias no mês), `dependentes`, `pensaoAlimenticiaJudicial`.
+* **Fórmulas:**
+  1. `remuneracaoBase = roundCurrency(salarioBruto + mediaAdicionais)`
+  2. `decimoTerceiroBruto = roundCurrency((remuneracaoBase / 12) * clamp(mesesTrabalhados, 1, 12))`
+  3. **1ª Parcela (paga entre fevereiro e 30 de novembro — sem retenção tributária):**
+     * `primeiraParcela = roundCurrency(decimoTerceiroBruto * 0.5)`
+  4. **Tributação Exclusiva na Fonte (incide integralmente no fechamento da 2ª parcela, até 20 de dezembro):**
+     * `inss13 = calcularInssClt(decimoTerceiroBruto)`
+     * `irrf13 = calcularIrrfMensal(decimoTerceiroBruto, inss13, dependentes, pensaoAlimenticiaJudicial)` *(inclui comparação entre desconto simplificado de R\$ 607,20 e deduções legais + redutor da Lei nº 15.270/2025 sobre `decimoTerceiroBruto`)*
+  5. **2ª Parcela Líquida e Total Anual:**
+     * `segundaParcela = roundCurrency(max(0, decimoTerceiroBruto - primeiraParcela - inss13 - irrf13 - pensaoAlimenticiaJudicial))`
+     * `totalLiquido13 = roundCurrency(primeiraParcela + segundaParcela)`
+     * **Informativo FGTS (`8%`):** `fgtsTotal13 = roundCurrency(decimoTerceiroBruto * 0.08)` (`4%` na 1ª parcela e `4%` na 2ª parcela, depositados pela empresa).
+
+---
+
+### 4.6. Calculadora de Seguro-Desemprego 2026 (`/seguro-desemprego`)
+* **Base Legal:** *Lei nº 7.998/1990*, *Lei nº 13.134/2015*, *Lei nº 8.541/1992 art. 48* (isenção de IRRF) e *Tabela Oficial MTE / CODEFAT vigente a partir de 11/01/2026* (reajuste INPC de 3,90%).
+* **Entradas:** `salarioMes1`, `salarioMes2`, `salarioMes3` (últimos 3 salários anteriores à dispensa sem justa causa — ou salário médio único preenchido automaticamente nos 3 meses), `mesesTrabalhadosUltimos36` (`1` a `36+`), `numeroSolicitacao` (`1` = 1ª vez, `2` = 2ª vez, `3` = 3ª vez ou mais).
+* **Fórmulas do Valor da Parcela (Tabela Oficial 2026):**
+  1. **Média Salarial Trimestral:** Considera a média aritmética dos salários informados (`> 0`); se apenas 1 ou 2 meses forem informados (ou todos iguais), divide pela quantidade de meses preenchidos (padrão 3).
+  2. **Apuração por Faixa (`M = salarioMedio`):**
+     * **Até `R$ 2.222,17`:** `valorCalculado = M * 0.8`
+     * **De `R$ 2.222,18` até `R$ 3.703,99`:** `valorCalculado = 1777.74 + ((M - 2222.17) * 0.5)`
+     * **Acima de `R$ 3.703,99`:** `valorCalculado = 2518.65` (Teto fixo 2026)
+  3. **Garantia do Piso Nacional (`SALARIO_MINIMO_2026 = R$ 1.621,00`):**
+     * Se `M > 0`: `valorParcela = roundCurrency(min(2518.65, max(1621.00, valorCalculado)))`.
+* **Quantidade de Parcelas (Lei nº 13.134/2015):**
+  * **1ª Solicitação** (exige mínimo de `12` meses trabalhados):
+    * `< 12 meses` → `0 parcelas` (inelegível por carência);
+    * `12 a 23 meses` → `4 parcelas`;
+    * `>= 24 meses` → `5 parcelas`.
+  * **2ª Solicitação** (exige mínimo de `9` meses trabalhados):
+    * `< 9 meses` → `0 parcelas` (inelegível por carência);
+    * `9 a 11 meses` → `3 parcelas`;
+    * `12 a 23 meses` → `4 parcelas`;
+    * `>= 24 meses` → `5 parcelas`.
+  * **3ª Solicitação ou mais** (exige mínimo de `6` meses trabalhados):
+    * `< 6 meses` → `0 parcelas` (inelegível por carência);
+    * `6 a 11 meses` → `3 parcelas`;
+    * `12 a 23 meses` → `4 parcelas`;
+    * `>= 24 meses` → `5 parcelas`.
+  * `totalBeneficio = roundCurrency(valorParcela * quantidadeParcelas)` *(100% isento de IRRF)*.
+
+---
+
 ## 5. Regras Gerais para Implementação e Testes das Novas Calculadoras
 
 Ao implementar qualquer calculadora da Fase 2 (`salario-liquido`, `ferias-clt`, `fator-r-simples`, `rescisao-clt`):

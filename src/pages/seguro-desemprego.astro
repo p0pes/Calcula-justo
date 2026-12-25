@@ -1,0 +1,150 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import { SeguroDesempregoCalculator } from '@/components/calculators/seguro-desemprego/SeguroDesempregoCalculator';
+import { SEGURO_DESEMPREGO_2026, TAX_YEAR } from '@/config/tax-tables';
+import { formatBRL } from '@/components/calculators/clt-vs-pj/formatters';
+
+const faqItems = [
+  {
+    question: `Qual é o valor mínimo e o teto do Seguro-Desemprego em ${TAX_YEAR}?`,
+    answer: `Em ${TAX_YEAR}, nenhuma parcela do Seguro-Desemprego pode ser menor que o salário mínimo nacional (${formatBRL(SEGURO_DESEMPREGO_2026.floorAmount)}), e o valor máximo (teto) pago a quem tinha média salarial acima de ${formatBRL(SEGURO_DESEMPREGO_2026.bracket2Limit)} é de ${formatBRL(SEGURO_DESEMPREGO_2026.ceilingAmount)} por parcela.`,
+  },
+  {
+    question: 'Quem pede demissão ou faz acordo (Art. 484-A) tem direito ao Seguro-Desemprego?',
+    answer:
+      'Não. O Seguro-Desemprego é destinado exclusivamente a trabalhadores dispensados sem justa causa (ou em rescisão indireta reconhecida). Nem o pedido de demissão nem o acordo mútuo dão direito ao benefício.',
+  },
+  {
+    question: 'Quem tem CNPJ ou MEI ativo recebe Seguro-Desemprego?',
+    answer:
+      'Ter um MEI ou participação societária cadastrada pode bloquear automaticamente a liberação do benefício caso o sistema identifique percepção de renda própria suficiente para manutenção. É preciso comprovar ausência de faturamento/renda caso a empresa esteja inativa.',
+  },
+  {
+    question: 'Qual o prazo para dar entrada no Seguro-Desemprego?',
+    answer:
+      'Para o trabalhador formal CLT, o requerimento pode ser feito do 7º ao 120º dia corrido após a data da demissão sem justa causa, pelo aplicativo Carteira de Trabalho Digital ou portal Gov.br.',
+  },
+];
+
+const pageJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `Calculadora de Seguro-Desemprego ${TAX_YEAR} — Justio`,
+    url: 'https://calcula-justo.peullopes1.workers.dev/seguro-desemprego',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'pt-BR',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+    description: `Calcule quantas parcelas e o valor exato do Seguro-Desemprego pela tabela oficial do MTE de ${TAX_YEAR}.`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`Calculadora de Seguro-Desemprego ${TAX_YEAR} (Valor e Parcelas MTE) — Justio`}
+  description={`Descubra o valor exato da sua parcela (de ${formatBRL(SEGURO_DESEMPREGO_2026.floorAmount)} até ${formatBRL(SEGURO_DESEMPREGO_2026.ceilingAmount)}) e quantas cotas do Seguro-Desemprego você recebe em ${TAX_YEAR}.`}
+  canonicalPath="/seguro-desemprego"
+  jsonLd={pageJsonLd}
+>
+  <div class="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-12">
+    <header class="no-print border-b border-divider pb-7">
+      <h1 class="font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        Calculadora de Seguro-Desemprego ({TAX_YEAR})
+      </h1>
+      <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
+        Consulte quantas parcelas você tem direito (3, 4 ou 5) e o valor exato
+        pela tabela oficial do Ministério do Trabalho de {TAX_YEAR}.
+      </p>
+    </header>
+
+    <section class="mt-9" aria-label="Calculadora de Seguro-Desemprego">
+      <SeguroDesempregoCalculator client:load />
+    </section>
+
+    <article class="no-print mt-16 border-t border-divider pt-12">
+      <div class="max-w-3xl">
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-moss">
+          Tabela Oficial MTE • Vigência {TAX_YEAR}
+        </span>
+        <h2 class="mt-2 font-serif text-2xl font-bold tracking-tight text-ink">
+          Faixas de cálculo do Seguro-Desemprego em {TAX_YEAR}
+        </h2>
+
+        <div class="mt-5 overflow-x-auto rounded-lg border border-divider bg-surface">
+          <table class="w-full text-left font-mono text-xs tabular-nums">
+            <thead class="border-b border-divider bg-paper-muted/80 text-[11px] uppercase text-ink-muted">
+              <tr>
+                <th class="px-3.5 py-2.5">Média dos 3 últimos salários</th>
+                <th class="px-3.5 py-2.5">Cálculo da Parcela</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-divider">
+              <tr>
+                <td class="px-3.5 py-2.5 text-ink">
+                  Até {formatBRL(SEGURO_DESEMPREGO_2026.bracket1Limit)}
+                </td>
+                <td class="px-3.5 py-2.5 text-navy">
+                  Multiplica por 0,8 (mínimo de {formatBRL(SEGURO_DESEMPREGO_2026.floorAmount)})
+                </td>
+              </tr>
+              <tr>
+                <td class="px-3.5 py-2.5 text-ink">
+                  De {formatBRL(SEGURO_DESEMPREGO_2026.bracket1Limit + 0.01)} até{' '}
+                  {formatBRL(SEGURO_DESEMPREGO_2026.bracket2Limit)}
+                </td>
+                <td class="px-3.5 py-2.5 text-navy">
+                  {formatBRL(SEGURO_DESEMPREGO_2026.bracket2BaseAmount)} + 50% do que exceder{' '}
+                  {formatBRL(SEGURO_DESEMPREGO_2026.bracket1Limit)}
+                </td>
+              </tr>
+              <tr>
+                <td class="px-3.5 py-2.5 text-ink">
+                  Acima de {formatBRL(SEGURO_DESEMPREGO_2026.bracket2Limit)}
+                </td>
+                <td class="px-3.5 py-2.5 font-semibold text-moss">
+                  Valor fixo de {formatBRL(SEGURO_DESEMPREGO_2026.ceilingAmount)} (Teto)
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <section class="mt-12 border-t border-divider pt-10" aria-labelledby="faq-sd">
+          <h2 id="faq-sd" class="font-serif text-2xl font-bold text-ink">
+            Perguntas Frequentes sobre Seguro-Desemprego
+          </h2>
+          <div class="mt-5 space-y-3">
+            {
+              faqItems.map((faq) => (
+                <details class="group rounded-lg border border-divider bg-surface">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-ink hover:bg-paper-muted/50">
+                    <span>{faq.question}</span>
+                    <span
+                      aria-hidden="true"
+                      class="font-mono text-xs text-ink-muted transition-transform group-open:rotate-180"
+                    >
+                      ▾
+                    </span>
+                  </summary>
+                  <div class="border-t border-divider px-4 py-3.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
+                    {faq.answer}
+                  </div>
+                </details>
+              ))
+            }
+          </div>
+        </section>
+      </div>
+    </article>
+  </div>
+</BaseLayout>

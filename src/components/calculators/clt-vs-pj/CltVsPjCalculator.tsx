@@ -146,7 +146,7 @@ export function CltVsPjCalculator() {
     <div className="pb-20 lg:pb-0">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
         {/* Coluna Esquerda: Entradas Essenciais + Acordeão Avançado */}
-        <div className="lg:col-span-7">
+        <div className="no-print lg:col-span-7">
           <EssentialInputs
             inputs={inputs}
             result={result}
@@ -171,17 +171,18 @@ export function CltVsPjCalculator() {
         </div>
 
         {/* Coluna Direita Sticky: Veredito & Recibo Contábil */}
-        <div className="lg:sticky lg:top-6 lg:col-span-5">
+        <div className="print-receipt lg:sticky lg:top-6 lg:col-span-5">
           <LedgerReceipt
             result={result}
             isOpenBreakdown={isOpenBreakdown}
             onToggleBreakdown={() => setIsOpenBreakdown((prev) => !prev)}
+            onOpenBreakdown={() => setIsOpenBreakdown(true)}
           />
         </div>
       </div>
 
       {/* Barra Compacta Fixa no Mobile (< 1024px) */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-divider bg-surface/95 px-4 py-2.5 shadow-lg backdrop-blur-xs lg:hidden">
+      <div className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-divider bg-surface/95 px-4 py-2.5 shadow-lg backdrop-blur-xs lg:hidden">
           <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
             <div className="min-w-0">
               {result.mode === 'compare' ? (
