@@ -1,0 +1,188 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import { SalarioLiquidoCalculator } from '@/components/calculators/salario-liquido/SalarioLiquidoCalculator';
+import {
+  INSS_CLT_BRACKETS_2026,
+  IRRF_MONTHLY_PARAMS_2026,
+  SALARIO_MINIMO_2026,
+  TAX_YEAR,
+  TETO_INSS_2026,
+} from '@/config/tax-tables';
+import {
+  formatBRL,
+  formatPercent,
+} from '@/components/calculators/clt-vs-pj/formatters';
+
+const faqItems = [
+  {
+    question: `Quem ganha até ${formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.fullExemptionGrossLimit)} paga Imposto de Renda em ${TAX_YEAR}?`,
+    answer: `Não. Pela Lei nº 15.270/2025, vigente em ${TAX_YEAR}, rendimentos tributáveis brutos de até ${formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.fullExemptionGrossLimit)} mensais recebem um redutor de até ${formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.maxFullExemptionReducer)}, zerando o IRRF retido na fonte. Entre ${formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.fullExemptionGrossLimit + 0.01)} e ${formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.phaseOutGrossLimit)}, há redução gradual decrescente.`,
+  },
+  {
+    question: `Qual é o desconto máximo do INSS em ${TAX_YEAR}?`,
+    answer: `Com o teto previdenciário fixado em ${formatBRL(TETO_INSS_2026)} pela Portaria Interministerial MPS/MF nº 13/2026, o desconto máximo de INSS para empregados CLT é de R$ 988,09 por mês, calculado de forma progressiva por faixas (7,5%, 9%, 12% e 14%).`,
+  },
+  {
+    question: 'O FGTS é descontado do salário líquido?',
+    answer:
+      'Não. O FGTS (8% sobre o salário bruto) é depositado integralmente pelo empregador em uma conta vinculada na Caixa Econômica Federal, sem nenhum desconto no seu holerite.',
+  },
+  {
+    question: 'Como funciona o desconto de Vale-Transporte na folha?',
+    answer:
+      'Pela Lei nº 7.418/1985, o empregador pode descontar até 6% do salário bruto do funcionário que optar pelo Vale-Transporte, sempre limitado ao valor real gasto com as passagens no mês.',
+  },
+];
+
+const pageJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `Calculadora de Salário Líquido CLT ${TAX_YEAR} — Justio`,
+    url: 'https://calcula-justo.peullopes1.workers.dev/salario-liquido',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'pt-BR',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+    description: `Calcule seu salário líquido CLT em ${TAX_YEAR} com INSS progressivo, isenção de IRRF até R$ 5.000, vale-transporte, dependentes e pensão alimentícia.`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`Calculadora de Salário Líquido ${TAX_YEAR} (INSS e IR Isento até R$ 5 mil) — Justio`}
+  description={`Descubra quanto cai na sua conta em ${TAX_YEAR} com a tabela oficial do INSS, isenção de IRRF até R$ 5.000, vale-transporte e holerite passo a passo.`}
+  canonicalPath="/salario-liquido"
+  jsonLd={pageJsonLd}
+>
+  <div class="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-12">
+    <header class="border-b border-divider pb-7">
+      <h1 class="font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        Calculadora de Salário Líquido CLT ({TAX_YEAR})
+      </h1>
+      <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
+        Veja exatamente quanto cai na conta após INSS progressivo, IRRF {TAX_YEAR} (com
+        isenção até {formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.fullExemptionGrossLimit)}),
+        vale-transporte e outros descontos em folha.
+      </p>
+    </header>
+
+    <section class="mt-9" aria-label="Calculadora de Salário Líquido">
+      <SalarioLiquidoCalculator client:load />
+    </section>
+
+    <article class="mt-16 border-t border-divider pt-12">
+      <div class="max-w-3xl">
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-moss">
+          Tabelas Oficiais • {TAX_YEAR}
+        </span>
+        <h2 class="mt-2 font-serif text-2xl font-bold tracking-tight text-ink">
+          Como é calculado o seu holerite em {TAX_YEAR}
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
+          A partir do salário mínimo de <strong class="font-mono text-ink">{formatBRL(SALARIO_MINIMO_2026)}</strong>,
+          o primeiro desconto obrigatório é o <strong>INSS progressivo</strong> (cada alíquota incide
+          apenas sobre a fatia correspondente, até o teto de <strong class="font-mono text-ink">{formatBRL(TETO_INSS_2026)}</strong>).
+          Em seguida, o <strong>IRRF</strong> escolhe automaticamente a opção mais vantajosa entre
+          as deduções legais (INSS + dependentes + pensão judicial) e o desconto simplificado de{' '}
+          <strong class="font-mono text-ink">{formatBRL(IRRF_MONTHLY_PARAMS_2026.simplifiedDiscount)}</strong>,
+          aplicando o redutor da Lei nº 15.270/2025 para quem ganha até{' '}
+          <strong class="font-mono text-ink">{formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.phaseOutGrossLimit)}</strong>.
+        </p>
+
+        <div class="mt-6 grid gap-4 md:grid-cols-2">
+          <div class="overflow-x-auto rounded-lg border border-divider bg-surface">
+            <div class="border-b border-divider bg-paper-muted/80 px-3.5 py-2 font-mono text-[11px] font-bold uppercase text-navy">
+              INSS Progressivo ({TAX_YEAR})
+            </div>
+            <table class="w-full text-left font-mono text-xs tabular-nums">
+              <tbody class="divide-y divide-divider">
+                {
+                  INSS_CLT_BRACKETS_2026.map((b) => (
+                    <tr>
+                      <td class="px-3 py-2 text-ink">
+                        {b.lowerBound === 0
+                          ? `Até ${formatBRL(b.upperBound)}`
+                          : `${formatBRL(b.lowerBound + 0.01)} a ${formatBRL(b.upperBound)}`}
+                      </td>
+                      <td class="px-3 py-2 font-semibold text-navy">
+                        {formatPercent(b.rate, 1)}
+                      </td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="overflow-x-auto rounded-lg border border-divider bg-surface">
+            <div class="border-b border-divider bg-paper-muted/80 px-3.5 py-2 font-mono text-[11px] font-bold uppercase text-navy">
+              IRRF Base Mensal ({TAX_YEAR})
+            </div>
+            <table class="w-full text-left font-mono text-xs tabular-nums">
+              <tbody class="divide-y divide-divider">
+                {
+                  IRRF_MONTHLY_PARAMS_2026.brackets.map((b, idx) => {
+                    const prev =
+                      idx === 0
+                        ? 0
+                        : IRRF_MONTHLY_PARAMS_2026.brackets[idx - 1].upTo;
+                    return (
+                      <tr>
+                        <td class="px-3 py-2 text-ink">
+                          {idx === 0
+                            ? `Até ${formatBRL(b.upTo)}`
+                            : Number.isFinite(b.upTo)
+                              ? `${formatBRL(prev + 0.01)} a ${formatBRL(b.upTo)}`
+                              : `Acima de ${formatBRL(prev)}`}
+                        </td>
+                        <td class="px-3 py-2 font-semibold text-navy">
+                          {b.rate === 0 ? 'Isento' : formatPercent(b.rate, 1)}
+                        </td>
+                      </tr>
+                    );
+                  })
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <section class="mt-12 border-t border-divider pt-10" aria-labelledby="faq-sl">
+          <h2 id="faq-sl" class="font-serif text-2xl font-bold text-ink">
+            Perguntas Frequentes
+          </h2>
+          <div class="mt-5 space-y-3">
+            {
+              faqItems.map((faq) => (
+                <details class="group rounded-lg border border-divider bg-surface">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-ink hover:bg-paper-muted/50">
+                    <span>{faq.question}</span>
+                    <span
+                      aria-hidden="true"
+                      class="font-mono text-xs text-ink-muted transition-transform group-open:rotate-180"
+                    >
+                      ▾
+                    </span>
+                  </summary>
+                  <div class="border-t border-divider px-4 py-3.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
+                    {faq.answer}
+                  </div>
+                </details>
+              ))
+            }
+          </div>
+        </section>
+      </div>
+    </article>
+  </div>
+</BaseLayout>

@@ -184,3 +184,41 @@ Executar o desenvolvimento na ordem abaixo, validando cada etapa antes de avanç
 4. **Etapa 4 — Páginas, Conteúdo SEO e Build Final:**
    * Integrar a Home (`/`), a página completa `/clt-vs-pj` com artigo educativo + FAQ JSON-LD, além de `/sobre` e `/privacidade`.
    * Configurar `sitemap.xml` e `robots.txt`, executar `astro check` e `npm run build` sem erros e revisar responsividade e acessibilidade.
+
+> **Status do MVP (Etapas 1 a 4):** **Concluído e publicado** sob a marca **Justio** (com CI no GitHub Actions, deploy estático no Cloudflare Workers e Google Search Console verificado). Por decisão de produto, as funções de *Copiar link* e *Incorporar (`<iframe>` / `/embed`)* foram removidas.
+
+---
+
+## 8. Fase 2 — Expansão do Nicho (Trabalho, Renda & CNPJ — **Justio**)
+
+Para consolidar autoridade temática no Google e preparar o portal para futura monetização (domínio próprio + AdSense/afiliados), a Fase 2 concentra **4 novas calculadoras** no mesmo nicho (**CLT, PJ e Tributação de Renda**), mantendo 100% do padrão **Editorial Papel + Respiro Visual + Entrada Progressiva + Recibo Contábil Auditável**:
+
+### 8.1. Ordem Recomendada de Implementação
+
+1. **Calculadora de Salário Líquido CLT 2026 (`/salario-liquido`)** — *Alta busca + máximo reuso*
+   * **Objetivo:** Responder *"Quanto cai na minha conta com salário bruto de R\$ X em 2026?"* destacando o impacto da nova isenção de IRRF até R\$ 5.000 e da faixa de transição até R\$ 7.350.
+   * **Entradas essenciais:** Salário bruto mensal (`R$`) e dependentes.
+   * **Acordeão avançado:** Vale-transporte (até 6% do bruto ou valor real gasto), pensão alimentícia judicial (dedutível do IRRF), plano de saúde/desconto em folha e outros descontos.
+   * **Diferencial:** Holerite visual auditável mostrando fatia a fatia do INSS progressivo, comparação automática *Desconto Simplificado vs. Deduções Legais* e economia exata gerada pelo Redutor da Lei nº 15.270/2025.
+
+2. **Calculadora de Férias Líquidas e Venda de 1/3 (`/ferias-clt`)** — *Alta busca + complemento direto à CLT*
+   * **Objetivo:** Responder *"Quanto vou receber nas férias e compensa vender 10 dias (abono pecuniário)?"*
+   * **Entradas essenciais:** Salário bruto mensal, dias de férias gozados (`10` a `30`) e toggle *"Vender 1/3 das férias (abono pecuniário de até 10 dias)?"*.
+   * **Acordeão avançado:** Média de horas extras/adicionais, dependentes e opção de adiantar 50% do 13º salário nas férias.
+   * **Diferencial:** Mostra claramente que o abono pecuniário + 1/3 sobre o abono são **isentos de INSS e IRRF** e compara lado a lado *Tirar 30 dias* vs. *Tirar 20 dias + vender 10 dias*.
+
+3. **Calculadora de Fator R e Pró-Labore Ideal (`/fator-r-simples`)** — *Complemento direto ao público PJ*
+   * **Objetivo:** Responder *"Qual pró-labore devo definir para sair do Anexo V (15,5%) para o Anexo III (6%) e quanto economizo por ano?"*
+   * **Entradas essenciais:** Faturamento mensal bruto (ou opção avançada de informar os últimos 11 meses `RBT11` + `FS11` para cálculo do mês atual).
+   * **Acordeão avançado:** Dependentes para IRRF no pró-labore, outras despesas de folha/salários de funcionários (se houver) e contabilidade.
+   * **Diferencial:** Comparativo direto *Anexo V (pró-labore mínimo)* vs. *Anexo III (Fator R 28%)* somando **DAS + INSS 11% + IRRF 2026** e destacando a economia anual em reais.
+
+4. **Simulador de Rescisão Trabalhista CLT (`/rescisao-clt`)** — *Maior volume de buscas trabalhistas no Brasil*
+   * **Objetivo:** Responder *"Quanto vou receber se sair ou for demitido hoje?"* com transparência total entre verbas salariais (tributadas) e verbas indenizatórias (isentas).
+   * **Entradas essenciais:** Salário bruto, data de admissão, data de demissão e motivo da rescisão (*Demissão sem justa causa*, *Pedido de demissão*, *Acordo mútuo — Art. 484-A*, *Justa causa*).
+   * **Acordeão avançado:** Tipo de aviso prévio (*Trabalhado*, *Indenizado* ou *Dispensado/Não cumprido*), férias vencidas pendentes, saldo estimado do FGTS para cálculo da multa (40% ou 20%) e dependentes.
+   * **Diferencial:** Recibo rescisório completo separando *Verbas Rescisórias Líquidas* vs. *FGTS + Multa a Sacar*, aplicando corretamente a Lei nº 12.506/2011 (aviso prévio proporcional até 90 dias).
+
+### 8.2. Regra de Governança para Toda Nova Calculadora
+* Toda fórmula e base legal está consolidada em `docs/ESPECIFICACAO_REGRAS_DE_CALCULO.md` (Seção 4).
+* Os motores devem reutilizar as funções compartilhadas de `INSS`, `IRRF 2026` e `Simples Nacional` (refatorando-as para `src/lib/tax/br-2026.ts` quando a 2ª calculadora for iniciada) e manter 100% de aprovação no Vitest + `astro check`.

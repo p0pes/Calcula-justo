@@ -259,15 +259,117 @@ Dado `F_proposto = faturamentoBrutoMensal`, `regime`, `contabilidadeMensal`, `cu
 
 ---
 
-## 4. Regras para Novas Calculadoras do Portal
+## 4. Regras de Cálculo das Próximas Calculadoras do Portal (Fase 2)
 
-Ao implementar qualquer calculadora futura do catálogo (`rescisao-clt`, `fator-r-simples`, `ferias-clt`, etc.):
-1. Adicionar uma nova seção específica neste documento com base legal, fórmulas, arredondamentos e casos de borda **antes** de escrever `engine.ts`.
-2. Reaproveitar as funções compartilhadas de `INSS`, `IRRF` e `Simples Nacional` a partir de módulos puros testados — nunca duplicar a lógica de faixas em dois arquivos diferentes.
-3. Cobrir obrigatoriamente em testes unitários (`*.test.ts`):
+Todas as calculadoras abaixo **devem reutilizar** as funções puras oficiais de `INSS CLT`, `INSS Pró-Labore (11%)`, `IRRF Mensal 2026` (incluindo Desconto Simplificado e Redutor da Lei nº 15.270/2025) e `Alíquota Efetiva do Simples Nacional` definidas nas Seções 2 e 3.
+
+---
+
+### 4.1. Calculadora de Salário Líquido CLT (`/salario-liquido`)
+* **Base Legal:** *CLT*, *Portaria Interministerial MPS/MF nº 13/2026* e *Lei nº 15.270/2025*.
+* **Entradas:** `salarioBruto`, `dependentes`, `pensaoAlimenticiaJudicial`, `valeTransporteAtivo` (`boolean`) + `gastoMensalTransporte`, `outrosDescontos` (plano de saúde, empréstimo consignado, sindicato etc.).
+* **Fórmulas:**
+  1. `inss = calcularInssClt(salarioBruto)`
+  2. **IRRF com Pensão Alimentícia Judicial:**
+     * Na **Etapa A (Deduções Legais)** do IRRF, soma-se também a pensão alimentícia judicial:
+       `deducoesLegais = inss + (dependentes * 189.59) + pensaoAlimenticiaJudicial`
+     * Compara-se `max(deducoesLegais, DESCONTO_SIMPLIFICADO_IRRF [607.20])` e aplicam-se normalmente a Tabela Progressiva Mensal e o Redutor da Lei nº 15.270/2025 sobre `salarioBruto`.
+  3. **Vale-Transporte (Lei nº 7.418/1985):**
+     * Se ativo: `descontoVt = roundCurrency(min(salarioBruto * 0.06, gastoMensalTransporte))` (se o usuário não informar o gasto real, assume-se o teto legal de `6%` do salário bruto).
+  4. **Salário Líquido Final:**
+     * `salarioLiquido = roundCurrency(max(0, salarioBruto - inss - irrf - descontoVt - pensaoAlimenticiaJudicial - outrosDescontos))`
+  5. **Informativo (não descontado):** `fgtsMensal = roundCurrency(salarioBruto * 0.08)`.
+
+---
+
+### 4.2. Calculadora de Férias Líquidas e Abono Pecuniário (`/ferias-clt`)
+* **Base Legal:** *CLT, arts. 129 a 145*, *CF/88 art. 7º XVII*, *Lei nº 8.212/1991 art. 28 §9º "e"* e *Súmula 386/STJ* (isenção de INSS e IRRF sobre abono pecuniário).
+* **Entradas:** `salarioBruto`, `mediaAdicionais` (horas extras/comissões), `diasGozados` (`10` a `30`, padrão `30`), `venderUmTerco` (`boolean`, converte até `10` dias em abono pecuniário quando `diasGozados <= 20`), `adiantarPrimeiraParcela13` (`boolean`), `dependentes`.
+* **Fórmulas:**
+  1. `baseMensal = salarioBruto + mediaAdicionais`
+  2. **Férias Gozadas (Verba Salarial — incide INSS e IRRF):**
+     * `valorFeriasGozadas = roundCurrency((baseMensal / 30) * diasGozados)`
+     * `adicionalUmTercoFerias = roundCurrency(valorFeriasGozadas / 3)`
+     * `brutoTributavelFerias = roundCurrency(valorFeriasGozadas + adicionalUmTercoFerias)`
+     * `inssFerias = calcularInssClt(brutoTributavelFerias)`
+     * `irrfFerias = calcularIrrfMensal(brutoTributavelFerias, inssFerias, dependentes)` *(tributado separadamente do salário mensal)*
+  3. **Abono Pecuniário — Venda de até 1/3 (Verba Indenizatória — ISENTA de INSS, IRRF e FGTS):**
+     * `diasVendidos = venderUmTerco ? min(10, 30 - diasGozados) : 0` *(padrão clássico: 20 dias gozados + 10 dias vendidos)*
+     * `valorAbono = roundCurrency((baseMensal / 30) * diasVendidos)`
+     * `adicionalUmTercoAbono = roundCurrency(valorAbono / 3)`
+     * `totalAbonoIsento = roundCurrency(valorAbono + adicionalUmTercoAbono)`
+  4. **Adiantamento da 1ª Parcela do 13º (opcional — sem desconto de INSS/IRRF no adiantamento):**
+     * `adiantamento13 = adiantarPrimeiraParcela13 ? roundCurrency(baseMensal * 0.5) : 0`
+  5. **Total Líquido a Receber nas Férias:**
+     * `liquidoFerias = roundCurrency(brutoTributavelFerias - inssFerias - irrfFerias + totalAbonoIsento + adiantamento13)`
+
+---
+
+### 4.3. Calculadora de Fator R e Pró-Labore Ideal (`/fator-r-simples`)
+* **Base Legal:** *Lei Complementar nº 123/2006, art. 18, §§ 5º-J, 5º-K e 5º-M*.
+* **Fórmula Oficial do Fator R:**
+  * `fatorR = FS12 / RBT12` (Folha de Salários + Pró-Labore + FGTS/CPP dos últimos 12 meses dividido pela Receita Bruta dos últimos 12 meses).
+  * Se `fatorR >= 0.28` → enquadramento no **Anexo III**; se `fatorR < 0.28` → enquadramento no **Anexo V**.
+* **Modos de Cálculo:**
+  1. **Modo Mensal (Regime Estacionário):**
+     * Recebe `faturamentoMensal`, `folhaFuncionariosMensal` (padrão `0`) e `dependentes`.
+     * `rbt12 = faturamentoMensal * 12`.
+     * **Cenário A — Sem Fator R (Anexo V):**
+       * `dasAnexoV = roundCurrency(faturamentoMensal * calcularAliquotaEfetivaSimples(rbt12, SIMPLES_ANEXO_V_2026))`
+       * `proLaboreMinimo = min(faturamentoMensal, SALARIO_MINIMO_2026)`
+       * `inssA = calcularInssProLabore(proLaboreMinimo)`, `irrfA = calcularIrrfMensal(proLaboreMinimo, inssA, dependentes)`
+       * `cargaTotalA = roundCurrency(dasAnexoV + inssA + irrfA)`
+     * **Cenário B — Com Fator R ≥ 28% (Anexo III):**
+       * `proLaboreIdeal = min(faturamentoMensal, max(SALARIO_MINIMO_2026, roundCurrency(faturamentoMensal * 0.28 - folhaFuncionariosMensal)))`
+       * `dasAnexoIII = roundCurrency(faturamentoMensal * calcularAliquotaEfetivaSimples(rbt12, SIMPLES_ANEXO_III_2026))`
+       * `inssB = calcularInssProLabore(proLaboreIdeal)`, `irrfB = calcularIrrfMensal(proLaboreIdeal, inssB, dependentes)`
+       * `cargaTotalB = roundCurrency(dasAnexoIII + inssB + irrfB)`
+     * **Economia Mensal / Anual:** `economiaMensal = roundCurrency(cargaTotalA - cargaTotalB)` e `economiaAnual = roundCurrency(economiaMensal * 12)`. *(Se `economiaMensal < 0` em faixas altíssimas onde o IRRF do pró-labore supera o ganho do DAS, o veredito deve sinalizar transparência total recomendando o Anexo V).*
+  2. **Modo Ajuste do 12º Mês (Histórico Real — Acordeão Avançado):**
+     * Recebe `rbt11` (soma dos 11 meses anteriores), `fs11` (folha dos 11 meses anteriores) e `faturamentoMesAtual`.
+     * `proLaboreNecessarioMesAtual = roundCurrency(max(0, 0.28 * (rbt11 + faturamentoMesAtual) - fs11))`.
+
+---
+
+### 4.4. Simulador de Rescisão Trabalhista CLT (`/rescisao-clt`)
+* **Base Legal:** *CLT (arts. 477, 484-A, 487)*, *Lei nº 12.506/2011* (aviso prévio proporcional), *Lei nº 8.036/1990* (FGTS e multa rescisória) e *Lei nº 15.270/2025* (IRRF 2026).
+* **Entradas:** `salarioBruto`, `dataAdmissao`, `dataDemissao`, `motivoRescisao` (`'sem_justa_causa' | 'pedido_demissao' | 'acordo_mutuo' | 'justa_causa'`), `tipoAvisoPrevio` (`'indenizado' | 'trabalhado' | 'dispensado'`), `possuiFeriasVencidas` (`boolean`), `saldoFgtsAtual`, `dependentes`.
+* **Regras de Tempo de Serviço e Aviso Prévio:**
+  1. **Aviso Prévio Proporcional (Lei nº 12.506/2011):**
+     * `diasAvisoPrevio = 30 + min(60, anosCompletosDeEmpresa * 3)` (mínimo `30`, máximo `90` dias).
+     * Na **demissão sem justa causa** com aviso indenizado: paga `100%` dos `diasAvisoPrevio` (`(salarioBruto / 30) * diasAvisoPrevio`) e projeta esses dias na data final para contagem de avos de 13º e férias proporcionais.
+     * No **acordo mútuo (Art. 484-A CLT)** com aviso indenizado: paga **50%** do aviso prévio indenizado (`0.5 * (salarioBruto / 30) * diasAvisoPrevio`).
+     * No **pedido de demissão** sem cumprimento de aviso (não dispensado): empregador pode descontar até 30 dias (`salarioBruto`).
+  2. **Regra dos 15 Dias (Avos de 13º e Férias Proporcionais):**
+     * Fração igual ou superior a **15 dias** trabalhados no mês (ou no período aquisitivo) conta como **1/12 avos** completos; inferior a 15 dias é desprezada.
+* **Matriz de Direitos por Motivo de Rescisão:**
+
+| Verba Rescisória | Sem Justa Causa | Pedido de Demissão | Acordo Mútuo (Art. 484-A) | Justa Causa | Incidência INSS / IRRF |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Saldo de salário** (`diasTrabalhadosMes / 30 * S`) | Sim | Sim | Sim | Sim | **Tributável** (INSS + IRRF) |
+| **Aviso prévio indenizado** | 100% (até 90d) | Não (ou desc. 30d) | 50% (até 90d) | Não | **Isento** (Indenizatório) |
+| **13º salário proporcional** (`avos13 / 12 * S`) | Sim | Sim | Sim | Não | **Tributável** (Separado/Exclusivo) |
+| **Férias vencidas + 1/3** (se houver) | Sim | Sim | Sim | Sim | **Isento** (Indenizatório) |
+| **Férias proporcionais + 1/3** (`avosFerias / 12 * S * 4/3`) | Sim | Sim | Sim | Não | **Isento** (Indenizatório) |
+| **Multa do FGTS** (sobre saldo + FGTS da rescisão) | **40%** | 0% | **20%** | 0% | **Isento** (Indenizatório) |
+| **Saque do FGTS** | 100% | Não | Até 80% | Não | — |
+
+* **Separação Obrigatória de Tributos na Rescisão:**
+  * `inssSaldo = calcularInssClt(saldoSalario)` e `irrfSaldo = calcularIrrfMensal(saldoSalario, inssSaldo, dependentes)`.
+  * `inss13 = calcularInssClt(decimoTerceiroProporcional)` e `irrf13 = calcularIrrfMensal(decimoTerceiroProporcional, inss13, dependentes)` *(tributação exclusiva separada — nunca somar saldo de salário com 13º na mesma base de INSS ou IRRF!)*.
+  * **Nenhuma retenção de INSS ou IRRF** sobre férias indenizadas + 1/3, aviso prévio indenizado ou multa do FGTS.
+  * **FGTS sobre verbas rescisórias (`8%`):** incide sobre `saldoSalario`, `decimoTerceiroProporcional` e `avisoPrevioIndenizado` (Súmula 305/TST) — somado ao `saldoFgtsAtual` para compor a base da multa de `40%` (ou `20%`).
+
+---
+
+## 5. Regras Gerais para Implementação e Testes das Novas Calculadoras
+
+Ao implementar qualquer calculadora da Fase 2 (`salario-liquido`, `ferias-clt`, `fator-r-simples`, `rescisao-clt`):
+1. Extrair as funções puras compartilhadas de `INSS`, `IRRF 2026` e `Simples Nacional` para um módulo central (ex.: `src/lib/tax/br-2026.ts`) reutilizado por todos os motores — nunca duplicar lógica de faixas.
+2. Cobrir obrigatoriamente em testes unitários (`*.test.ts`):
    * Piso salarial (1 salário mínimo `R$ 1.621,00`);
    * Fronteiras exatas de mudança de faixa do INSS e teto (`R$ 8.475,55` → `R$ 988,09` CLT / `R$ 932,31` pró-labore);
    * Fronteiras do IRRF 2026: salário até `R$ 5.000,00` (IRRF zero), transição em `R$ 6.000,00` (redutor parcial) e acima de `R$ 7.350,00` (tabela cheia);
-   * Estouro do teto do MEI (`> R$ 81.000,00/ano`);
-   * Transição da 1ª para a 2ª faixa do Simples Nacional (`RBT12 > R$ 180.000,00`);
-   * Identidade ida-e-volta (*round-trip*) do Modo Reverso.
+   * Isenção total de INSS e IRRF sobre abono pecuniário de férias e verbas indenizatórias da rescisão;
+   * Tributação exclusiva separada entre saldo de salário e 13º proporcional na rescisão;
+   * Transição do Fator R (Anexo V → Anexo III em 28%) e das faixas do Simples Nacional (`RBT12 > R$ 180.000,00`).

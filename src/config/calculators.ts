@@ -32,6 +32,17 @@ export const CALCULATORS: readonly CalculatorMeta[] = [
     badge: 'Principal',
   },
   {
+    id: 'salario-liquido',
+    slug: '/salario-liquido',
+    title: 'Calculadora de Salário Líquido CLT (2026)',
+    shortTitle: 'Salário Líquido',
+    description:
+      'Veja quanto cai na conta após INSS progressivo, isenção de IRRF até R$ 5 mil, vale-transporte (6%), dependentes e pensão alimentícia.',
+    category: 'trabalho-e-renda',
+    categoryLabel: 'Trabalho & Renda',
+    status: 'active',
+  },
+  {
     id: 'rescisao-clt',
     slug: '/rescisao-clt',
     title: 'Simulador de Rescisão Trabalhista CLT',

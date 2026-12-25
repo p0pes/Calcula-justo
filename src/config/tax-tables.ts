@@ -25,6 +25,9 @@ export const COMMERCIAL_YEAR_DAYS = 360;
 export const CLT_VACATION_BONUS_FRACTION = 1 / 3;
 export const FGTS_RATE = 0.08;
 
+/** Limite legal de desconto do Vale-Transporte sobre o salário bruto (Lei nº 7.418/1985) */
+export const VALE_TRANSPORTE_MAX_RATE = 0.06;
+
 /** Salário mínimo nacional vigente em 2026 (R$ 1.621,00) */
 export const SALARIO_MINIMO_2026 = 1621.0;
 
