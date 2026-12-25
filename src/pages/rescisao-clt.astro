@@ -1,0 +1,156 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import { RescisaoCltCalculator } from '@/components/calculators/rescisao-clt/RescisaoCltCalculator';
+import { TAX_YEAR } from '@/config/tax-tables';
+
+const faqItems = [
+  {
+    question: 'Qual é o prazo da empresa para pagar a rescisão trabalhista?',
+    answer:
+      'Pelo artigo 477, §6º da CLT, o empregador tem até 10 dias corridos contados a partir do término do contrato para quitar todas as verbas rescisórias e entregar os documentos do desligamento, independentemente de o aviso prévio ter sido trabalhado ou indenizado.',
+  },
+  {
+    question: 'Como funciona o aviso prévio proporcional de até 90 dias?',
+    answer:
+      'Pela Lei nº 12.506/2011, todo trabalhador demitido sem justa causa tem direito a 30 dias de aviso prévio mais 3 dias adicionais para cada ano completo trabalhado na mesma empresa, até o acréscimo máximo de 60 dias (totalizando até 90 dias). Quando indenizado, esse período também projeta o contrato para gerar avos extras de 13º e férias.',
+  },
+  {
+    question: 'Férias na rescisão e multa de 40% do FGTS pagam Imposto de Renda ou INSS?',
+    answer:
+      'Não. Férias indenizadas na rescisão (tanto vencidas quanto proporcionais, incluindo o terço constitucional), aviso prévio indenizado e multa do FGTS são verbas indenizatórias totalmente isentas de INSS e de IRRF. Os impostos incidem separadamente apenas sobre o saldo de salário e sobre o 13º salário proporcional.',
+  },
+  {
+    question: 'Como funciona a demissão por acordo mútuo (Art. 484-A da CLT)?',
+    answer:
+      'No acordo entre empresa e empregado, o trabalhador recebe integralmente saldo de salário, 13º e férias + 1/3, recebe metade (50%) do aviso prévio (se indenizado) e multa de 20% sobre o FGTS, podendo sacar até 80% do saldo total da conta vinculada (mas sem direito ao seguro-desemprego).',
+  },
+];
+
+const pageJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `Simulador de Rescisão Trabalhista CLT (${TAX_YEAR}) — Justio`,
+    url: 'https://calcula-justo.peullopes1.workers.dev/rescisao-clt',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'pt-BR',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+    description: `Calcule seu acerto de rescisão trabalhista CLT em ${TAX_YEAR}: saldo de salário, aviso prévio proporcional, férias, 13º e multa de 40% ou 20% do FGTS.`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`Calculadora de Rescisão CLT ${TAX_YEAR} (Acerto, Aviso e Multa FGTS) — Justio`}
+  description={`Simule sua rescisão trabalhista CLT em ${TAX_YEAR} sem justa causa, pedido de demissão ou acordo: saldo de salário, férias, 13º e multa de 40% do FGTS.`}
+  canonicalPath="/rescisao-clt"
+  jsonLd={pageJsonLd}
+>
+  <div class="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-12">
+    <header class="border-b border-divider pb-7">
+      <h1 class="font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        Simulador de Rescisão Trabalhista CLT ({TAX_YEAR})
+      </h1>
+      <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
+        Calcule o acerto líquido na conta e o saque do FGTS com aviso prévio
+        proporcional, 13º, férias indenizadas e tabelas de {TAX_YEAR}.
+      </p>
+    </header>
+
+    <section class="mt-9" aria-label="Simulador de Rescisão CLT">
+      <RescisaoCltCalculator client:load />
+    </section>
+
+    <article class="mt-16 border-t border-divider pt-12">
+      <div class="max-w-3xl">
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-navy">
+          Resumo Legal • CLT &amp; FGTS
+        </span>
+        <h2 class="mt-2 font-serif text-2xl font-bold tracking-tight text-ink">
+          O que você recebe em cada tipo de rescisão
+        </h2>
+
+        <div class="mt-5 overflow-x-auto rounded-lg border border-divider bg-surface">
+          <table class="w-full text-left font-mono text-xs">
+            <thead class="border-b border-divider bg-paper-muted/80 text-[11px] uppercase text-ink-muted">
+              <tr>
+                <th class="px-3.5 py-2.5">Verba</th>
+                <th class="px-3.5 py-2.5">Sem Justa Causa</th>
+                <th class="px-3.5 py-2.5">Pedido</th>
+                <th class="px-3.5 py-2.5">Acordo</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-divider">
+              <tr>
+                <td class="px-3.5 py-2 font-medium text-ink">Saldo de salário</td>
+                <td class="px-3.5 py-2 text-moss">Sim</td>
+                <td class="px-3.5 py-2 text-moss">Sim</td>
+                <td class="px-3.5 py-2 text-moss">Sim</td>
+              </tr>
+              <tr>
+                <td class="px-3.5 py-2 font-medium text-ink">Aviso indenizado</td>
+                <td class="px-3.5 py-2 text-moss">100% (30-90d)</td>
+                <td class="px-3.5 py-2 text-terracotta">Não</td>
+                <td class="px-3.5 py-2 text-navy">50%</td>
+              </tr>
+              <tr>
+                <td class="px-3.5 py-2 font-medium text-ink">13º e Férias prop.</td>
+                <td class="px-3.5 py-2 text-moss">Sim</td>
+                <td class="px-3.5 py-2 text-moss">Sim</td>
+                <td class="px-3.5 py-2 text-moss">Sim</td>
+              </tr>
+              <tr>
+                <td class="px-3.5 py-2 font-medium text-ink">Multa do FGTS</td>
+                <td class="px-3.5 py-2 font-semibold text-moss">40%</td>
+                <td class="px-3.5 py-2 text-ink-subtle">0%</td>
+                <td class="px-3.5 py-2 font-semibold text-navy">20%</td>
+              </tr>
+              <tr>
+                <td class="px-3.5 py-2 font-medium text-ink">Saque do FGTS</td>
+                <td class="px-3.5 py-2 font-semibold text-moss">100%</td>
+                <td class="px-3.5 py-2 text-ink-subtle">Retido</td>
+                <td class="px-3.5 py-2 font-semibold text-navy">Até 80%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <section class="mt-12 border-t border-divider pt-10" aria-labelledby="faq-resc">
+          <h2 id="faq-resc" class="font-serif text-2xl font-bold text-ink">
+            Perguntas Frequentes sobre Rescisão CLT
+          </h2>
+          <div class="mt-5 space-y-3">
+            {
+              faqItems.map((faq) => (
+                <details class="group rounded-lg border border-divider bg-surface">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-ink hover:bg-paper-muted/50">
+                    <span>{faq.question}</span>
+                    <span
+                      aria-hidden="true"
+                      class="font-mono text-xs text-ink-muted transition-transform group-open:rotate-180"
+                    >
+                      ▾
+                    </span>
+                  </summary>
+                  <div class="border-t border-divider px-4 py-3.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
+                    {faq.answer}
+                  </div>
+                </details>
+              ))
+            }
+          </div>
+        </section>
+      </div>
+    </article>
+  </div>
+</BaseLayout>

@@ -21,12 +21,25 @@ export const TAX_YEAR = 2026;
 export const TAX_LAST_VERIFIED = '2026-12';
 
 export const MONTHS_PER_YEAR = 12;
+export const COMMERCIAL_MONTH_DAYS = 30;
 export const COMMERCIAL_YEAR_DAYS = 360;
 export const CLT_VACATION_BONUS_FRACTION = 1 / 3;
+export const CLT_MAX_ABONO_DAYS = 10;
+export const CLT_THIRTEENTH_ADVANCE_RATE = 0.5;
 export const FGTS_RATE = 0.08;
 
 /** Limite legal de desconto do Vale-Transporte sobre o salário bruto (Lei nº 7.418/1985) */
 export const VALE_TRANSPORTE_MAX_RATE = 0.06;
+
+/** Parâmetros rescisórios CLT (Lei nº 12.506/2011, Art. 484-A CLT e Lei nº 8.036/1990) */
+export const CLT_MIN_DAYS_FOR_AVO = 15;
+export const CLT_NOTICE_BASE_DAYS = 30;
+export const CLT_NOTICE_EXTRA_DAYS_PER_YEAR = 3;
+export const CLT_NOTICE_MAX_EXTRA_DAYS = 60;
+export const CLT_MUTUAL_AGREEMENT_NOTICE_FRACTION = 0.5;
+export const FGTS_FINE_UNFAIR_DISMISSAL_RATE = 0.4;
+export const FGTS_FINE_MUTUAL_AGREEMENT_RATE = 0.2;
+export const FGTS_WITHDRAWAL_MUTUAL_AGREEMENT_RATE = 0.8;
 
 /** Salário mínimo nacional vigente em 2026 (R$ 1.621,00) */
 export const SALARIO_MINIMO_2026 = 1621.0;

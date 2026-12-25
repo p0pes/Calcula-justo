@@ -2,11 +2,14 @@
 
 Portal brasileiro de calculadoras trabalhistas e tributárias rápidas, gratuitas, sem cadastro e com **memória de cálculo aberta passo a passo** — 100% estático e determinístico (sem IA rodando em produção, custo de servidor igual a R\$ 0).
 
-## Calculadora Principal (MVP)
+## Calculadoras Disponíveis (Tabelas Oficiais 2026)
 
-* **Comparador CLT vs. PJ / MEI (Tabelas 2026):**
-  * Comparação lado a lado e **Modo Reverso bidirecional** (CLT → Meta PJ e PJ → CLT equivalente);
-  * Tabelas oficiais de **2026**: INSS progressivo (teto R\$ 8.475,55), IRRF com desconto simplificado vs. deduções legais + **Redutor da Lei nº 15.270/2025** (isenção até R\$ 5.000 e transição até R\$ 7.350), PLR exclusiva, MEI e Simples Nacional (Anexos III e V com Fator R de 28%).
+* **Hub Inicial (`/`)** — Vitrine editorial agregando todas as ferramentas do portal;
+* **Comparador CLT vs. PJ / MEI (`/clt-vs-pj`)** — Comparação anualizada lado a lado e Modo Reverso bidirecional;
+* **Calculadora de Salário Líquido CLT (`/salario-liquido`)** — INSS progressivo, IRRF 2026 (isenção até R\$ 5.000 e redutor Lei nº 15.270/2025), VT 6% e pensão judicial;
+* **Simulador de Rescisão Trabalhista CLT (`/rescisao-clt`)** — Saldo de salário, aviso prévio proporcional (Lei nº 12.506/2011), 13º, férias e multa de 40% ou 20% do FGTS;
+* **Calculadora de Férias Líquidas e Venda de 1/3 (`/ferias-clt`)** — 1/3 constitucional, abono pecuniário isento de INSS/IRRF e adiantamento do 13º;
+* **Calculadora de Fator R e Pró-Labore Ideal (`/fator-r-simples`)** — Comparativo Anexo V vs. Anexo III (28%) e ajuste do 12º mês no Simples Nacional.
 
 ## Stack & Arquitetura
 

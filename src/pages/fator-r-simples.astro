@@ -1,0 +1,154 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import { FatorRCalculator } from '@/components/calculators/fator-r-simples/FatorRCalculator';
+import {
+  FATOR_R_THRESHOLD,
+  IRRF_MONTHLY_PARAMS_2026,
+  SIMPLES_ANEXO_III_2026,
+  SIMPLES_ANEXO_V_2026,
+  TAX_YEAR,
+} from '@/config/tax-tables';
+import {
+  formatBRL,
+  formatPercent,
+} from '@/components/calculators/clt-vs-pj/formatters';
+
+const faqItems = [
+  {
+    question: 'Como é calculado o Fator R no Simples Nacional?',
+    answer: `O Fator R divide a soma da folha de salários dos últimos 12 meses (incluindo pró-labore, salários, FGTS e INSS patronal quando houver) pela receita bruta acumulada nos mesmos 12 meses (RBT12). Se o resultado for igual ou superior a ${formatPercent(FATOR_R_THRESHOLD, 0)}, a empresa é tributada no Anexo III (a partir de ${formatPercent(SIMPLES_ANEXO_III_2026[0].nominalRate, 0)}); caso fique abaixo, cai no Anexo V (a partir de ${formatPercent(SIMPLES_ANEXO_V_2026[0].nominalRate, 1)}).`,
+  },
+  {
+    question: `Por que o Fator R ficou ainda mais vantajoso em ${TAX_YEAR}?`,
+    answer: `Com a isenção de IRRF até ${formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.fullExemptionGrossLimit)} mensais (Lei nº 15.270/2025), empresas que faturam até cerca de R$ 17.850/mês conseguem definir um pró-labore de 28% (até R$ 5.000) pagando R$ 0,00 de Imposto de Renda na pessoa física — arcando apenas com 6% de DAS na 1ª faixa e 11% de INSS sobre o pró-labore.`,
+  },
+  {
+    question: 'Quais atividades podem usar o Fator R para cair no Anexo III?',
+    answer:
+      'Atividades intelectuais, científicas e técnicas listadas no §5º-M do art. 18 da LC nº 123/2006, incluindo desenvolvimento de software e TI, engenharia, arquitetura, design, consultoria empresarial, publicidade, jornalismo, psicologia, fisioterapia e medicina.',
+  },
+];
+
+const pageJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `Calculadora de Fator R e Pró-Labore Ideal (${TAX_YEAR}) — Justio`,
+    url: 'https://calcula-justo.peullopes1.workers.dev/fator-r-simples',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'pt-BR',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+    description: `Calcule o pró-labore ideal de 28% para migrar do Anexo V para o Anexo III no Simples Nacional em ${TAX_YEAR} e veja a economia real.`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`Calculadora de Fator R ${TAX_YEAR} (Pró-Labore Ideal 28% no Simples) — Justio`}
+  description={`Descubra qual pró-labore definir para sair dos 15,5% do Anexo V para 6% no Anexo III do Simples Nacional em ${TAX_YEAR}, somando DAS, INSS e IRRF.`}
+  canonicalPath="/fator-r-simples"
+  jsonLd={pageJsonLd}
+>
+  <div class="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-12">
+    <header class="border-b border-divider pb-7">
+      <h1 class="font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        Calculadora de Fator R e Pró-Labore ({TAX_YEAR})
+      </h1>
+      <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
+        Compare a carga tributária completa entre Anexo V e Anexo III (DAS +
+        INSS 11% + IRRF {TAX_YEAR}) e descubra o pró-labore exato para economizar.
+      </p>
+    </header>
+
+    <section class="mt-9" aria-label="Calculadora de Fator R">
+      <FatorRCalculator client:load />
+    </section>
+
+    <article class="mt-16 border-t border-divider pt-12">
+      <div class="max-w-3xl">
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-moss">
+          Simples Nacional • LC nº 123/2006
+        </span>
+        <h2 class="mt-2 font-serif text-2xl font-bold tracking-tight text-ink">
+          Tabela comparativa Anexo III vs. Anexo V ({TAX_YEAR})
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
+          O enquadramento no Fator R é reavaliado todo mês olhando para a janela móvel dos
+          últimos 12 meses. Abaixo estão as faixas oficiais de Receita Bruta em 12 meses (RBT12):
+        </p>
+
+        <div class="mt-5 overflow-x-auto rounded-lg border border-divider bg-surface">
+          <table class="w-full text-left font-mono text-xs tabular-nums">
+            <thead class="border-b border-divider bg-paper-muted/80 text-[11px] uppercase text-ink-muted">
+              <tr>
+                <th class="px-3.5 py-2.5">Receita 12 meses (RBT12)</th>
+                <th class="px-3.5 py-2.5 text-moss">Anexo III (≥ 28%)</th>
+                <th class="px-3.5 py-2.5 text-terracotta">Anexo V (&lt; 28%)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-divider">
+              {
+                SIMPLES_ANEXO_III_2026.map((b3, idx) => {
+                  const b5 = SIMPLES_ANEXO_V_2026[idx];
+                  const prev =
+                    idx === 0 ? 0 : SIMPLES_ANEXO_III_2026[idx - 1].upToRbt12;
+                  return (
+                    <tr>
+                      <td class="px-3.5 py-2 text-ink">
+                        {idx === 0
+                          ? `Até ${formatBRL(b3.upToRbt12)}`
+                          : `De ${formatBRL(prev + 0.01)} a ${formatBRL(b3.upToRbt12)}`}
+                      </td>
+                      <td class="px-3.5 py-2 font-semibold text-moss">
+                        {formatPercent(b3.nominalRate, 2)}
+                      </td>
+                      <td class="px-3.5 py-2 font-semibold text-terracotta">
+                        {formatPercent(b5.nominalRate, 2)}
+                      </td>
+                    </tr>
+                  );
+                })
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <section class="mt-12 border-t border-divider pt-10" aria-labelledby="faq-fr">
+          <h2 id="faq-fr" class="font-serif text-2xl font-bold text-ink">
+            Perguntas Frequentes sobre Fator R
+          </h2>
+          <div class="mt-5 space-y-3">
+            {
+              faqItems.map((faq) => (
+                <details class="group rounded-lg border border-divider bg-surface">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-ink hover:bg-paper-muted/50">
+                    <span>{faq.question}</span>
+                    <span
+                      aria-hidden="true"
+                      class="font-mono text-xs text-ink-muted transition-transform group-open:rotate-180"
+                    >
+                      ▾
+                    </span>
+                  </summary>
+                  <div class="border-t border-divider px-4 py-3.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
+                    {faq.answer}
+                  </div>
+                </details>
+              ))
+            }
+          </div>
+        </section>
+      </div>
+    </article>
+  </div>
+</BaseLayout>

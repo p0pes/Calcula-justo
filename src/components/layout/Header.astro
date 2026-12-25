@@ -7,12 +7,14 @@ const currentPath = Astro.url.pathname;
 const navItems = [
   { href: '/clt-vs-pj', label: 'CLT vs. PJ' },
   { href: '/salario-liquido', label: 'Salário Líquido' },
-  { href: '/sobre', label: 'Metodologia' },
+  { href: '/rescisao-clt', label: 'Rescisão' },
+  { href: '/ferias-clt', label: 'Férias' },
+  { href: '/fator-r-simples', label: 'Fator R' },
 ];
 ---
 
 <header class="border-b border-divider bg-paper/95 backdrop-blur-xs">
-  <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-4 py-4 sm:px-6">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
     <a
       href="/"
       class="rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-navy"
@@ -21,8 +23,8 @@ const navItems = [
       <Logo />
     </a>
 
-    <div class="flex items-center gap-6">
-      <nav aria-label="Navegação principal" class="flex items-center gap-6">
+    <div class="flex flex-wrap items-center gap-5 sm:gap-6">
+      <nav aria-label="Calculadoras do portal" class="flex flex-wrap items-center gap-4 sm:gap-5">
         {
           navItems.map((item) => {
             const isActive =
@@ -31,7 +33,7 @@ const navItems = [
               <a
                 href={item.href}
                 class:list={[
-                  'text-sm font-medium transition-colors',
+                  'text-xs font-medium transition-colors sm:text-sm',
                   isActive
                     ? 'text-navy underline decoration-moss decoration-2 underline-offset-4'
                     : 'text-ink-muted hover:text-ink',
@@ -45,7 +47,7 @@ const navItems = [
       </nav>
 
       <span
-        class="hidden items-center gap-1.5 rounded border border-divider bg-surface px-2.5 py-1 font-mono text-[11px] text-ink-muted sm:inline-flex"
+        class="hidden items-center gap-1.5 rounded border border-divider bg-surface px-2.5 py-1 font-mono text-[11px] text-ink-muted lg:inline-flex"
         title="Cálculos executados localmente com tabelas oficiais vigentes"
       >
         <span class="h-1.5 w-1.5 rounded-full bg-moss" aria-hidden="true"></span>

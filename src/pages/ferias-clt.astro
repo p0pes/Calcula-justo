@@ -1,0 +1,119 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import { FeriasCltCalculator } from '@/components/calculators/ferias-clt/FeriasCltCalculator';
+import { IRRF_MONTHLY_PARAMS_2026, TAX_YEAR } from '@/config/tax-tables';
+import { formatBRL } from '@/components/calculators/clt-vs-pj/formatters';
+
+const faqItems = [
+  {
+    question: 'Vender 10 dias de férias (abono pecuniário) paga INSS ou Imposto de Renda?',
+    answer:
+      'Não. Tanto o valor dos dias vendidos (abono pecuniário, limitado a 1/3 das férias) quanto o adicional de 1/3 constitucional calculado sobre esse abono possuem natureza indenizatória e são 100% isentos de INSS e de IRRF (Lei nº 8.212/1991, art. 28, §9º, "e" e Súmula 386 do STJ).',
+  },
+  {
+    question: 'Até quando a empresa precisa depositar o pagamento das férias?',
+    answer:
+      'Pelo artigo 145 da CLT, o pagamento da remuneração das férias (e do abono pecuniário, quando solicitado) deve ser quitado em até 2 dias antes do início do período de descanso.',
+  },
+  {
+    question: `Por que o IRRF nas férias pode aparecer mesmo para quem ganha até ${formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.fullExemptionGrossLimit)} de salário?`,
+    answer: `Porque a base tributável das férias inclui o adicional de 1/3 constitucional. Por exemplo, um salário de R$ 4.200 em 30 dias de férias soma R$ 5.600 brutos (R$ 4.200 + R$ 1.400 de 1/3), entrando na faixa de transição gradual da Lei nº 15.270/2025 (entre ${formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.fullExemptionGrossLimit + 0.01)} e ${formatBRL(IRRF_MONTHLY_PARAMS_2026.reducer.phaseOutGrossLimit)}).`,
+  },
+  {
+    question: 'A empresa é obrigada a aceitar meu pedido de vender 1/3 das férias?',
+    answer:
+      'Sim, o abono pecuniário é um direito potestativo do trabalhador (art. 143 da CLT), desde que seja requerido por escrito em até 15 dias antes do término do período aquisitivo (os 12 meses que dão direito às férias).',
+  },
+];
+
+const pageJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `Calculadora de Férias Líquidas CLT e Venda de 1/3 (${TAX_YEAR}) — Justio`,
+    url: 'https://calcula-justo.peullopes1.workers.dev/ferias-clt',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'pt-BR',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+    description: `Calcule quanto vai receber nas férias CLT em ${TAX_YEAR} com 1/3 constitucional, venda de 10 dias (abono isento) e adiantamento do 13º.`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`Calculadora de Férias CLT ${TAX_YEAR} (Líquido e Venda de 10 Dias) — Justio`}
+  description={`Simule quanto cai na conta nas férias CLT em ${TAX_YEAR}: 1/3 constitucional, abono pecuniário isento de IRRF/INSS e adiantamento do 13º salário.`}
+  canonicalPath="/ferias-clt"
+  jsonLd={pageJsonLd}
+>
+  <div class="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-12">
+    <header class="border-b border-divider pb-7">
+      <h1 class="font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        Calculadora de Férias Líquidas e Abono ({TAX_YEAR})
+      </h1>
+      <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
+        Descubra quanto você recebe antes de sair de férias e compare se vale a
+        pena vender 10 dias (abono pecuniário isento de impostos).
+      </p>
+    </header>
+
+    <section class="mt-9" aria-label="Calculadora de Férias CLT">
+      <FeriasCltCalculator client:load />
+    </section>
+
+    <article class="mt-16 border-t border-divider pt-12">
+      <div class="max-w-3xl">
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-moss">
+          Regras da CLT • {TAX_YEAR}
+        </span>
+        <h2 class="mt-2 font-serif text-2xl font-bold tracking-tight text-ink">
+          Como funciona a conta das férias e da venda de 1/3
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
+          Ao sair de férias, você recebe adiantado o salário correspondente aos dias de descanso
+          somado ao <strong>adicional de 1/3 constitucional</strong>. Sobre essa soma incidem
+          separadamente o INSS progressivo e o IRRF de {TAX_YEAR}. Já quando você opta por vender
+          1/3 das férias (até 10 dias), o valor desses 10 dias e o respectivo 1/3 extra entram
+          <strong>100% livres de INSS e Imposto de Renda</strong> — além dos 10 dias normais de
+          salário que você receberá no holerite por trabalhar nesse período.
+        </p>
+
+        <section class="mt-12 border-t border-divider pt-10" aria-labelledby="faq-ferias">
+          <h2 id="faq-ferias" class="font-serif text-2xl font-bold text-ink">
+            Perguntas Frequentes sobre Férias CLT
+          </h2>
+          <div class="mt-5 space-y-3">
+            {
+              faqItems.map((faq) => (
+                <details class="group rounded-lg border border-divider bg-surface">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-ink hover:bg-paper-muted/50">
+                    <span>{faq.question}</span>
+                    <span
+                      aria-hidden="true"
+                      class="font-mono text-xs text-ink-muted transition-transform group-open:rotate-180"
+                    >
+                      ▾
+                    </span>
+                  </summary>
+                  <div class="border-t border-divider px-4 py-3.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
+                    {faq.answer}
+                  </div>
+                </details>
+              ))
+            }
+          </div>
+        </section>
+      </div>
+    </article>
+  </div>
+</BaseLayout>

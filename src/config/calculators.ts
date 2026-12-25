@@ -11,11 +11,13 @@ export interface CalculatorMeta {
   slug: string;
   title: string;
   shortTitle: string;
+  question: string;
   description: string;
   category: CalculatorCategory;
   categoryLabel: string;
   status: CalculatorStatus;
   badge?: string;
+  highlights: readonly string[];
 }
 
 export const CALCULATORS: readonly CalculatorMeta[] = [
@@ -24,56 +26,68 @@ export const CALCULATORS: readonly CalculatorMeta[] = [
     slug: '/clt-vs-pj',
     title: 'Comparador CLT vs. PJ / MEI',
     shortTitle: 'CLT vs. PJ',
+    question: 'Qual proposta deixa mais dinheiro real no bolso ao final do ano?',
     description:
-      'Compare salário líquido real considerando 13º, 1/3 de férias, FGTS, INSS progressivo, IRRF, Simples Nacional (Fator R / Anexo III e V) e MEI.',
+      'Compare carteira assinada e CNPJ lado a lado ou descubra o faturamento PJ equivalente considerando 13º, 1/3 de férias, FGTS, IRRF 2026 e Fator R.',
     category: 'trabalho-e-renda',
     categoryLabel: 'Trabalho & Renda',
     status: 'active',
-    badge: 'Principal',
+    badge: 'Destaque',
+    highlights: ['Modo reverso', 'Fator R & MEI', '13º + Férias + FGTS'],
   },
   {
     id: 'salario-liquido',
     slug: '/salario-liquido',
-    title: 'Calculadora de Salário Líquido CLT (2026)',
+    title: 'Calculadora de Salário Líquido CLT',
     shortTitle: 'Salário Líquido',
+    question: 'Quanto cai na conta após INSS e o novo IRRF 2026?',
     description:
-      'Veja quanto cai na conta após INSS progressivo, isenção de IRRF até R$ 5 mil, vale-transporte (6%), dependentes e pensão alimentícia.',
+      'Simule seu holerite mensal com INSS progressivo faixa a faixa, isenção de IR até R$ 5 mil, vale-transporte (6%), dependentes e pensão judicial.',
     category: 'trabalho-e-renda',
     categoryLabel: 'Trabalho & Renda',
     status: 'active',
+    badge: 'IR 2026',
+    highlights: ['Isenção até R$ 5 mil', 'INSS faixa a faixa', 'VT 6% e pensão'],
   },
   {
     id: 'rescisao-clt',
     slug: '/rescisao-clt',
     title: 'Simulador de Rescisão Trabalhista CLT',
     shortTitle: 'Rescisão CLT',
+    question: 'Quanto vou receber de acerto e FGTS ao sair da empresa?',
     description:
-      'Calcule saldo de salário, aviso prévio proporcional, férias vencidas/proporcionais, 13º e multa de 40% do FGTS.',
+      'Calcule saldo de salário, aviso prévio proporcional (até 90 dias), 13º, férias vencidas/proporcionais e multa de 40% ou 20% do FGTS.',
     category: 'trabalho-e-renda',
     categoryLabel: 'Trabalho & Renda',
-    status: 'soon',
+    status: 'active',
+    highlights: ['Sem justa causa e Acordo', 'Aviso proporcional', 'Multa FGTS 40%'],
+  },
+  {
+    id: 'ferias-clt',
+    slug: '/ferias-clt',
+    title: 'Calculadora de Férias Líquidas e Venda de 1/3',
+    shortTitle: 'Férias CLT',
+    question: 'Quanto recebo nas férias e vale a pena vender 10 dias?',
+    description:
+      'Veja o valor líquido das férias com 1/3 constitucional, abono pecuniário isento de INSS/IRRF e opção de adiantar a 1ª parcela do 13º.',
+    category: 'trabalho-e-renda',
+    categoryLabel: 'Trabalho & Renda',
+    status: 'active',
+    highlights: ['Abono isento de IR', '1/3 constitucional', 'Adiantamento 13º'],
   },
   {
     id: 'fator-r-simples',
     slug: '/fator-r-simples',
     title: 'Calculadora de Fator R e Pró-Labore Ideal',
     shortTitle: 'Fator R (28%)',
+    question: 'Qual pró-labore definir para cair de 15,5% para 6% no Simples?',
     description:
-      'Descubra exatamente quanto definir de pró-labore para migrar do Anexo V (15,5%) para o Anexo III (6%) no Simples Nacional.',
+      'Descubra o pró-labore exato para atingir 28% de Fator R, compare Anexo V vs. Anexo III somando DAS + INSS + IRRF e ajuste o mês atual.',
     category: 'impostos-e-cnpj',
     categoryLabel: 'Impostos & CNPJ',
-    status: 'soon',
-  },
-  {
-    id: 'ferias-clt',
-    slug: '/ferias-clt',
-    title: 'Calculadora de Férias Líquidas e Abono (Venda de 1/3)',
-    shortTitle: 'Férias CLT',
-    description:
-      'Veja quanto cai na conta nas férias com adicional de 1/3 constitucional, descontos oficiais e simulação de venda de 10 dias.',
-    category: 'trabalho-e-renda',
-    categoryLabel: 'Trabalho & Renda',
-    status: 'soon',
+    status: 'active',
+    badge: 'Simples Nacional',
+    highlights: ['Anexo V vs. Anexo III', 'Pró-labore exato', 'Ajuste de 12 meses'],
   },
 ] as const;
 
