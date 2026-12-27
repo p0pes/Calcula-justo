@@ -88,5 +88,13 @@ const ogImageUrl = new URL('/og-cover.jpg', siteOrigin).toString();
     </main>
 
     {!hideChrome && <Footer />}
+
+    <!-- Cloudflare Web Analytics (sem cookies) -->
+    <script
+      is:inline
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "cc93d98d53d24bdeaf86d2f46d6882c5"}'
+    ></script>
   </body>
 </html>
