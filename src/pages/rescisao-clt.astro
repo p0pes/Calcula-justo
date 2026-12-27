@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/components/layout/BaseLayout.astro';
+import RelatedCalculators from '@/components/calculators/shared/RelatedCalculators.astro';
 import { RescisaoCltCalculator } from '@/components/calculators/rescisao-clt/RescisaoCltCalculator';
 import { TAX_YEAR } from '@/config/tax-tables';
 
@@ -152,5 +153,7 @@ const pageJsonLd = [
         </section>
       </div>
     </article>
+
+    <RelatedCalculators ids={['seguro-desemprego', 'salario-liquido', 'clt-vs-pj']} />
   </div>
 </BaseLayout>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/components/layout/BaseLayout.astro';
+import RelatedCalculators from '@/components/calculators/shared/RelatedCalculators.astro';
 import { SalarioLiquidoCalculator } from '@/components/calculators/salario-liquido/SalarioLiquidoCalculator';
 import {
   INSS_CLT_BRACKETS_2026,
@@ -207,5 +208,7 @@ const pageJsonLd = [
         </section>
       </div>
     </article>
+
+    <RelatedCalculators ids={['clt-vs-pj', 'ferias-clt', 'decimo-terceiro']} />
   </div>
 </BaseLayout>

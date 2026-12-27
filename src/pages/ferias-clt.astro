@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/components/layout/BaseLayout.astro';
+import RelatedCalculators from '@/components/calculators/shared/RelatedCalculators.astro';
 import { FeriasCltCalculator } from '@/components/calculators/ferias-clt/FeriasCltCalculator';
 import { IRRF_MONTHLY_PARAMS_2026, TAX_YEAR } from '@/config/tax-tables';
 import { formatBRL } from '@/components/calculators/clt-vs-pj/formatters';
@@ -115,5 +116,7 @@ const pageJsonLd = [
         </section>
       </div>
     </article>
+
+    <RelatedCalculators ids={['decimo-terceiro', 'salario-liquido', 'rescisao-clt']} />
   </div>
 </BaseLayout>

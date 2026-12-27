@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/components/layout/BaseLayout.astro';
+import RelatedCalculators from '@/components/calculators/shared/RelatedCalculators.astro';
 import { SeguroDesempregoCalculator } from '@/components/calculators/seguro-desemprego/SeguroDesempregoCalculator';
 import { SEGURO_DESEMPREGO_2026, TAX_YEAR } from '@/config/tax-tables';
 import { formatBRL } from '@/components/calculators/clt-vs-pj/formatters';
@@ -146,5 +147,7 @@ const pageJsonLd = [
         </section>
       </div>
     </article>
+
+    <RelatedCalculators ids={['rescisao-clt', 'clt-vs-pj', 'salario-liquido']} />
   </div>
 </BaseLayout>

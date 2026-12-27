@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/components/layout/BaseLayout.astro';
+import RelatedCalculators from '@/components/calculators/shared/RelatedCalculators.astro';
 import { CltVsPjCalculator } from '@/components/calculators/clt-vs-pj/CltVsPjCalculator';
 import {
   FATOR_R_THRESHOLD,
@@ -335,5 +336,7 @@ const pageJsonLd = [
         </section>
       </div>
     </article>
+
+    <RelatedCalculators ids={['fator-r-simples', 'salario-liquido', 'rescisao-clt']} />
   </div>
 </BaseLayout>
